@@ -1,0 +1,24 @@
+# Fish runtime state, universal variables & private local files
+fish/.config/fish/fish_variables
+fish/.config/fish/local.fish
+fish/.config/fish/functions/codex-business.fish
+fish/.config/fish/functions/codex-plus.fish
+fish/.config/fish/config.fish.bak.*
+fish/.config/fish/fish_history
+
+# Tmux installed plugin trees & Omarchy generated theme
+tmux/.config/tmux/plugins/
+tmux/.config/tmux/tmux-theme.conf
+
+# Private docs, credentials, auth, logs & local scratch
+CHEATSHEET.md
+.env
+.env.*
+*.key
+*.pem
+*.token
+*.local
+*.bak
+*.log
+*.mp4
+*.mkv

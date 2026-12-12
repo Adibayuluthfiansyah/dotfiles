@@ -1,57 +1,27 @@
-# --- mise ---
-if status is-interactive; and type -q mise
-    mise activate fish | source
-end
+# ~/.config/fish/config.fish — Obsidian Blade Elite
+# Non-interactive shells exit early; PATH & MISE_FISH_AUTO_ACTIVATE=0 live in conf.d/00-env.fish.
+status is-interactive; or return
 
-# --- starship ---
-# if type -q starship
-#     starship init fish | source
-# end
+# Native Fish 4.x transient prompt (collapses past prompts to `❯ `)
+set -g fish_transient_prompt 1
 
-# --- zoxide ---
-if type -q zoxide
-    zoxide init fish | source
-end
+# Core CLI integrations (each initialized exactly once, guarded by availability)
+type -q mise; and mise activate fish | source
+type -q zoxide; and zoxide init fish | source
+type -q fzf; and fzf --fish | source
 
-# --- fzf ---
-if type -q fzf
-    if test -f /usr/share/fzf/key-bindings.fish
-        source /usr/share/fzf/key-bindings.fish
-    end
-
-    if test -f /usr/share/fzf/completion.fish
-        source /usr/share/fzf/completion.fish
-    end
-end
-
-# --- opencode ---
-set -g -a fish_user_paths "$HOME/.opencode/bin"
-
-if status is-interactive && type -q fastfetch && not set -q FASTFETCH_SHOWN
+# Fastfetch startup policy:
+# Runs once per newly opened interactive non-Tmux, non-SSH terminal >= 90 columns.
+if not set -q TMUX; and not set -q SSH_CONNECTION; and not set -q FASTFETCH_SHOWN; and type -q fastfetch
     set -gx FASTFETCH_SHOWN 1
-    set -l colors red green blue yellow cyan magenta white
-    set -l c (random choice $colors)
-    clear
-    echo ""
-    fastfetch \
-        --logo-type builtin \
-        --logo arch \
-        --logo-color-1 $c \
-        --logo-color-2 $c \
-        --separator " ➜  " \
-        --color-keys $c \
-        --color-title $c \
-        --structure title:os:kernel:shell:wm:terminal:cpu:gpu:memory:disk:packages:uptime
+    set -l cols (test -n "$COLUMNS"; and echo $COLUMNS; or echo 100)
+    if test $cols -ge 90
+        fastfetch
+        echo ""
+    end
 end
 
-# --- oh-my-posh ---
-if type -q oh-my-posh
-    oh-my-posh init fish --config ~/.poshthemes/wholespace-custom.omp.json | source
+# Optional machine-local private overlay (untracked)
+if test -f "$HOME/.config/fish/local.fish"
+    source "$HOME/.config/fish/local.fish"
 end
-
-# --- Sonar Scanner ---
-set -x SONAR_SCANNER_HOME /opt/sonar-scanner
-set -x PATH $SONAR_SCANNER_HOME/bin $PATH
-# --- Rust / Cargo ---
-set -gx PATH "$HOME/.cargo/bin" $PATH
-zoxide init fish | source
