@@ -19,6 +19,8 @@ CHEATSHEET.md
 *.token
 *.local
 *.bak
+*.bak.*
+*.orig
 *.log
 *.mp4
 *.mkv

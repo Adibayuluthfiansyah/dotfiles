@@ -1,0 +1,58 @@
+# ~/.config/lazygit/config.yml — Obsidian Edition (Lazygit 0.66.2)
+# Safety: zero automatic remote fetches, zero background update checks, zero auto-forward mutations.
+gui:
+  colorScheme: dark
+  nerdFontsVersion: "3"
+  showFileIcons: true
+  border: rounded
+  showRandomTip: false
+  showCommandLog: false
+  showDivergenceFromBaseBranch: arrowAndNumber
+  wrapLinesInDiffView: true
+  useHunkModeInDiffView: true
+  theme:
+    activeBorderColor:
+      - "#7FC9C4"
+      - bold
+    inactiveBorderColor:
+      - "#365258"
+    searchingActiveBorderColor:
+      - "#A9DC76"
+      - bold
+    optionsTextColor:
+      - "#7FC9C4"
+    selectedLineFgColor:
+      - "#E0EFEC"
+      - bold
+    selectedLineBgColor:
+      - "#0F2129"
+    inactiveViewSelectedLineBgColor:
+      - "#0B171C"
+    cherryPickedCommitFgColor:
+      - "#060F12"
+      - bold
+    cherryPickedCommitBgColor:
+      - "#7FC9C4"
+    markedBaseCommitFgColor:
+      - "#060F12"
+      - bold
+    markedBaseCommitBgColor:
+      - "#E5B567"
+    unstagedChangesColor:
+      - "#FF6188"
+    defaultFgColor:
+      - "#E0EFEC"
+git:
+  autoFetch: false
+  autoRefresh: true
+  autoForwardBranches: none
+  fetchAll: false
+  diffContextSize: 3
+  log:
+    order: topo-order
+    showGraph: always
+update:
+  method: never
+disableStartupPopups: true
+promptToReturnFromSubprocess: false
+confirmOnQuit: false
