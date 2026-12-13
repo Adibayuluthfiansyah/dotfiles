@@ -2,75 +2,89 @@
 
 > *My dotfiles. They work on my machine. Good luck on yours.*
 
-![Obsidian Blade Showcase](assets/demo/showcase.gif)
+![Hyprland Obsidian Liquid Glass & Omarchy Glass Elite](assets/demo/hyprland.gif)
 
-Personal Arch Linux dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). The terminal stack (**Fish 4.9**, **Tmux 3.8**, **Fastfetch 2.70**, and **Kitty 0.49**) shares one unified dark industrial visual identity — **Obsidian Blade Elite** — built around native shell/multiplexer primitives, zero prompt engines, zero Tmux status subprocesses, and native GPU cursor motion.
+My Arch Linux setup, managed with [GNU Stow](https://www.gnu.org/software/stow/). Everything across the desktop and terminal shares one dark smoked-glass palette (`#060F12` ground, `#7FC9C4` glacier teal, selective `#A9DC76` green) without relying on prompt engines, Tmux plugin managers, or Hyprland plugins.
 
-## Highlights
+## Showcase
 
-- **Fastfetch (`fastfetch/`):** Procedural 3D chiseled `ARCH` wordmark (`logo.ansi`), Nerd Font iconography, dual-GPU readout, and `━━━━━━━━──` Memory/Storage bar meters. Runs automatically once on new interactive Kitty windows (`>= 90` columns, outside Tmux/SSH) in ~5–11 ms.
-- **Native Fish 4.9 (`fish/`):** Replaces Oh My Posh with a single-call `git --no-optional-locks status --porcelain=v1 --branch` prompt (~6–11 ms), transient historical prompts, dimmed parent / emphasized leaf directory typography, crimson error rail (` N ❯`), Obsidian Blade syntax highlighting (`10-colors.fish`), deduplicated `mise` + `zoxide`, native `fzf --fish` bindings, and clean `fish_add_path`.
-- **Native Tmux 3.8 (`tmux/`):** Layered dark-glass top status bar with selective Monokai green active markers, top pane headers, unified `#213940` split hairlines, **0 external status subprocesses**, zero TPM overhead, direct `vim-tmux-navigator`, OSC 52 clipboard + `wl-copy`, CSI-u extended keys, Kitty Graphics Protocol passthrough, and a hardened `Prefix + s` FZF/Zoxide session switcher popup.
-- **Kitty Fluid Motion (`kitty/`):** Minimal portable `motion.conf` enabling native GPU glacier-teal (`#7FC9C4`) cursor trails (`cursor_trail 1`, `decay 0.08 0.28`, `threshold 0`) and smooth `0.55 ease-in-out` blinking, while keeping Neovim V3's own animations untouched.
+### Terminal Startup & Native Fish Prompt (`Obsidian Sigil Ultimate`)
 
-### Typing Motion &amp; Syntax Feedback
+![Obsidian Sigil Ultimate & Native Fish](assets/demo/showcase.gif)
 
-![Fluid Motion & Fish Syntax Feedback](assets/demo/motion.gif)
+### Status Bar (`Omarchy Quickshell Glass Elite`)
 
-### Tmux 3.8 &amp; Neovim Workspace
+![Omarchy Quickshell Glass Elite Bar](assets/demo/bar.gif)
 
-![Tmux 3.8 Layered Dark-Glass & Neovim V3](assets/demo/tmux.gif)
+### Kitty Fluid Cursor Motion & Fish Syntax Feedback
+
+![Kitty Fluid Motion & Fish Syntax](assets/demo/motion.gif)
+
+### Tmux 3.8 & Neovim V3 Workspace
+
+![Tmux 3.8 Dark-Glass & Neovim V3](assets/demo/tmux.gif)
+
+### Obsidian Developer Toolkit (`FZF` · `Bat` · `Lazygit` · Unified Project Picker)
+
+![Obsidian Developer Toolkit](assets/demo/toolkit.gif)
+
+## What's Inside
+
+- **Hyprland (`hypr/`):** Modular Lua config (`hypr.obsidian.*`, clean `hyprctl reload` cache invalidation) with zero plugins. Ships three profiles: **`cinematic`** *(default: slow native `borderangle` `92.0` + `glowangle` `100.0` shimmer, `pulseSettle` focus pulse, `blur passes = 2`, `gaps 8/13`, squircle `rounding 10` / `power 3.5`)*, **`balanced`** *(event-driven sheen, ~2.7% idle CPU)*, and **`lightweight`** *(reduced motion, 1 blur pass)*. On my 165 Hz Iris Xe + RTX 3050 laptop, `cinematic` runs ~20% compositor idle CPU while keeping the RTX 3050 `suspended`.
+- **Omarchy Quickshell Bar (`omarchy/` & `~/.config/omarchy/`):** The active status bar is **Omarchy Quickshell QML** (`adibayu.bar` + `adibayu.workspaces`), not Waybar. Two-layer smoked-glass floating capsule, sliding glacier-teal active workspace pill, `#A9DC76` occupied underlines, event-driven light-sheen sweep on workspace change (`0.13%` 60s steady-state idle CPU), and a pure-Bash tabular `netspeed.sh` (~5 ms vs the old 1 s `sleep` script).
+- **Fastfetch (`fastfetch/`):** **Obsidian Sigil Ultimate** — pre-rendered `680×510` transparent PNG (`sigil.png`) built from a vector master (`sigil.svg`) and rendered natively via Kitty Graphics Protocol (`kitty-direct`, ~6–7 ms, zero startup conversion). Auto-selects layout from native Fish `$COLUMNS` and `$KITTY_WINDOW_ID`: `config-wide.jsonc` (+18% fullscreen ≥130 cols), `config.jsonc` (90–129 cols), stacked `config-narrow.jsonc` (63–89 cols), `config-ansi.jsonc` (ANSI fallback for Tmux, SSH, and non-Kitty terminals), and `config-minimal.jsonc` (48–62 cols).
+- **Fish 4.9 (`fish/`):** Native single-call `git --no-optional-locks status --porcelain=v1 --branch` prompt (~6–11 ms), transient historical prompts, crimson error rail (` N ❯`), Obsidian Blade syntax colors (`10-colors.fish`), deduplicated `mise` + `zoxide`, native `fzf --fish`, and clean `fish_add_path`.
+- **Tmux 3.8 (`tmux/`):** Layered dark-glass top status bar with **0 external status subprocesses**, zero TPM, direct `vim-tmux-navigator`, OSC 52 + `wl-copy`, CSI-u extended keys, Kitty Graphics passthrough, and a `Prefix + s` FZF/Zoxide session switcher popup.
+- **Kitty Motion (`kitty/`):** Minimal portable `motion.conf` enabling native GPU glacier-teal cursor trails (`#7FC9C4`, `decay 0.08 0.28`, `threshold 0`) and `0.55 ease-in-out` blinking, while keeping Neovim V3's own animations untouched.
+- **Developer Toolkit (`bat/`, `lazygit/`, `fish/conf.d/30-toolkit.fish`, `tmux/scripts/session-switcher.sh`):** Shared Obsidian palette across `fzf` (`fd` backend excluding `.git`/caches/secrets, bounded `bat` preview on `Ctrl+T` with sensitive-file guard, `eza` tree on `Alt+C`, clean `Ctrl+R` history, `fsearch` ripgrep-to-Neovim), `bat` (`Monokai Extended` + colored `MANPAGER`), `lazygit` (`nerdFontsVersion: "3"`, `git.autoFetch: false`, `update.method: never`, Tmux `Prefix + g` floating popup), and a unified `p` / `Prefix + s` project picker with on-demand Git + `eza` preview and duplicate-basename disambiguation.
 
 ## Repository Structure
 
 ```text
 dotfiles/
-├── fish/        # Fish 4.9+ — Obsidian Blade Elite prompt, syntax colors, env, aliases, kitty-motion helper
-├── tmux/        # Tmux 3.8+ — modular config (options, keybindings, theme, FZF/Zoxide session switcher)
-├── fastfetch/   # Fastfetch 2.70+ — 3D chiseled ARCH wordmark + user-override config.jsonc
-├── kitty/       # Kitty 0.49+ — minimal portable motion.conf (Fluid profile + optional presets)
-├── hypr/        # Hyprland compositor config (maintained separately; not part of the Obsidian Blade redesign)
-├── omarchy/     # Omarchy shell/bar QML modules (maintained separately; not part of the Obsidian Blade redesign)
-├── waybar/      # Waybar config & scripts (maintained separately; not part of the Obsidian Blade redesign)
-└── assets/demo/ # Production terminal demo GIFs
+├── hypr/        # Hyprland 0.56+ — Obsidian Liquid Glass (`hypr.obsidian.*` modular Lua)
+├── fastfetch/   # Fastfetch 2.70+ — Obsidian Sigil Ultimate (`sigil.svg`, `sigil.png`, ANSI/responsive configs)
+├── fish/        # Fish 4.9+ — native prompt, syntax colors, env, aliases, responsive Fastfetch hook
+├── tmux/        # Tmux 3.8+ — modular config (options, keybindings, theme, FZF/Zoxide switcher)
+├── kitty/       # Kitty 0.49+ — portable `motion.conf` (Fluid profile + optional presets)
+├── bat/         # Bat 0.26+ — Monokai Extended syntax & man-page theme
+├── lazygit/     # Lazygit 0.66+ — Obsidian Edition (`autoFetch: false`, Nerd Font v3)
+├── omarchy/     # Omarchy Quickshell Glass Elite (`plugins/adibayu.{bar,workspaces}`, `shell.json`, `bar/modules/menubtn.qml`, pure-Bash `netspeed.sh`)
+├── waybar/      # Legacy Waybar archive (retired after migrating to Omarchy 4.0 Quickshell; kept for reference)
+└── assets/demo/ # Production desktop & terminal demo GIFs
 ```
 
 Neovim V3 lives in its own repository: [Adibayuluthfiansyah/nvim-config](https://github.com/Adibayuluthfiansyah/nvim-config).
 
 ## Dependencies
 
-
-| Tier            | Packages                                                                                                                                                           |
-| :--------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Required**    | `stow`, `fish` (`>= 4.0`), `tmux` (`>= 3.8`), `fastfetch`, `kitty` (`>= 0.37` for `cursor_trail`), a Nerd Font (`FiraCode Nerd Font` or `CaskaydiaMono Nerd Font`) |
-| **Recommended** | `fzf` (`>= 0.48` for `fzf --fish`), `zoxide`, `mise`, `eza`, `bat`, `fd`, `ripgrep`, `wl-clipboard` (`wl-copy`)                                                    |
-| **Optional**    | `yazi`, `docker`, `waydroid`, `neovim` ([nvim-config](https://github.com/Adibayuluthfiansyah/nvim-config))                                                         |
-
-
-## Tested Environment
-
-- **OS:** Arch Linux (Omarchy / Hyprland Wayland)
-- **Versions:** `fish 4.9.3`, `tmux 3.8`, `fastfetch 2.70.0`, `kitty 0.49.2`, `stow 2.4.1`, `neovim 0.12.6`
-- **Performance (warm median):** Fish non-interactive ~11 ms, Fish prompt ~6–11 ms (1 `git` call), Fastfetch ~5–11 ms, Tmux status bar `0` subprocesses.
+| Tier | Packages |
+| :--- | :--- |
+| **Required** | `stow`, `hyprland` (`>= 0.56`), `quickshell` (Omarchy 4.0+), `fish` (`>= 4.0`), `tmux` (`>= 3.8`), `fastfetch` (`>= 2.70` with ImageMagick/zlib), `kitty` (`>= 0.37`), a Nerd Font (`FiraCode Nerd Font` or `CaskaydiaMono Nerd Font`) |
+| **Recommended** | `fzf` (`>= 0.48`), `zoxide`, `mise`, `eza`, `bat`, `fd`, `ripgrep`, `lazygit`, `wl-clipboard` (`wl-copy`), `librsvg` (`rsvg-convert` only if re-exporting `sigil.svg`) |
+| **Optional** | `yazi`, `docker`, `waydroid`, `neovim` ([nvim-config](https://github.com/Adibayuluthfiansyah/nvim-config)) |
 
 ## Installation (Selective GNU Stow)
 
-Back up any existing configs under `~/.config/{fish,tmux,fastfetch}` before stowing. Never run `stow --adopt` blindly — it overwrites repository files with your local files.
+Back up existing configs under `~/.config/` first. Don't run `stow --adopt` blindly unless you enjoy overwriting repo files with local leftovers.
 
 ```bash
 git clone https://github.com/Adibayuluthfiansyah/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 
-# 1. Dry-run first to verify symlink targets and catch conflicts
-stow -n -v -t ~ fish tmux fastfetch kitty
+# 1. Dry-run first to catch conflicts
+stow -n -v -t ~ hypr omarchy fish tmux fastfetch kitty bat lazygit
 
-# 2. Deploy the terminal stack
-stow -v -t ~ fish tmux fastfetch kitty
+# 2. Deploy selected packages
+stow -v -t ~ hypr omarchy fish tmux fastfetch kitty bat lazygit
+
+# 3. Reload Omarchy shell so Glass Elite bar plugins activate
+omarchy restart shell
 ```
 
 ### Enable Kitty Fluid Motion
 
-The `kitty/` package only symlinks `~/.config/kitty/motion.conf` so it won't clobber your existing font, theme, or opacity settings. Add one line to your `~/.config/kitty/kitty.conf`:
+`kitty/` only symlinks `~/.config/kitty/motion.conf` so it won't touch your font, theme, or opacity. Add one line to `~/.config/kitty/kitty.conf`:
 
 ```conf
 include motion.conf
@@ -78,79 +92,59 @@ include motion.conf
 
 ### Tmux Plugin Setup (No TPM)
 
-TPM is intentionally omitted to avoid startup overhead and socket cross-talk. Clone `vim-tmux-navigator` directly once:
+Clone `vim-tmux-navigator` directly once:
 
 ```bash
 mkdir -p ~/.config/tmux/plugins
 git clone https://github.com/christoomey/vim-tmux-navigator ~/.config/tmux/plugins/vim-tmux-navigator
 ```
 
-## Essential Keybindings
+## Essential Keybindings & Workflows
 
 ### Fish Shell
-
-
-| Key / Command                           | Action                                                         |
-| :--------------------------------------- | :-------------------------------------------------------------- |
-| `Ctrl + R` / `Ctrl + T` / `Alt + C`     | FZF history search / file finder / directory jump              |
-| `z <dir>` / `zi`                        | Zoxide frecency jump / interactive FZF jump                    |
-| `please`                                | Re-run last command with `sudo` (recursion-safe)               |
-| `n [path]` / `ff`                       | Open Neovim (default `.`) / FZF file finder with `bat` preview |
-| `about` or `fastfetch`                  | Print Fastfetch manually                                       |
-| `kitty-motion [fluid|subtle|blade|off]` | Launch a Kitty window with an alternate cursor motion profile  |
-
+| Key / Command | Action |
+| :--- | :--- |
+| `Ctrl + R` / `Ctrl + T` / `Alt + C` | FZF history (`Ctrl+Y` copy) / file picker (`bat` preview, `Ctrl+/`) / directory jump (`eza` preview) |
+| `p` / `fsearch [query]` | Unified Project & Tmux Session Picker / interactive `rg` + `fzf` + `bat` → Neovim search |
+| `z <dir>` / `zi` | Zoxide jump / interactive FZF jump |
+| `please` | Re-run last command with `sudo` (recursion-safe) |
+| `n [path]` / `ff` | Open Neovim (default `.`) / FZF file finder with `bat` preview |
+| `about` | Run Obsidian Sigil Ultimate Fastfetch (auto-selects Kitty PNG or Tmux/SSH ANSI fallback) |
+| `kitty-motion [fluid\|subtle\|blade\|off]` | Launch a Kitty window with an alternate cursor motion profile |
 
 ### Tmux (`Prefix = Ctrl+Space`, fallback `Ctrl+b`)
+| Key | Action |
+| :--- | :--- |
+| `Prefix + s` / `Prefix + g` | Unified Project & Session Picker (`82% × 72%`) / Lazygit Obsidian popup (`92% × 88%`, `autoFetch: false`) |
+| `Prefix + Tab` | Native Tmux 3.8 fuzzy switcher |
+| `Prefix + f` / `Prefix + *` | `80% × 70%` shell popup / native Tmux 3.8 floating pane |
+| `Prefix + h` / `Prefix + v` | Split down / right in current directory |
+| `Ctrl + h/j/k/l` | Seamless Neovim V3 ↔ Tmux navigation (`Prefix + C-l` sends literal `Ctrl+L` clear screen) |
+| `Prefix + [` → `v` → `y` | Vi copy mode → `wl-copy` + OSC 52 |
+| `Prefix + z` / `Prefix + k` / `Prefix + K` | Toggle pane zoom / kill window or session (with confirmation) |
+| `Prefix + q` | Reload `~/.config/tmux/tmux.conf` |
 
+*Tmux sessions survive terminal detaches while the server is running, not OS reboots. Use `Prefix + s` to spin project sessions back up from Zoxide.*
 
-| Key                         | Action                                                   |
-| :--------------------------- | :-------------------------------------------------------- |
-| `Prefix + s`                | FZF + Zoxide session &amp; project switcher popup        |
-| `Prefix + Tab`              | Native Tmux 3.8 fuzzy switcher (`switch-mode`)           |
-| `Prefix + f` / `Prefix + *` | `80% × 70%` shell popup / native Tmux 3.8 floating pane  |
-| `Prefix + h` / `Prefix + v` | Split down / right in current directory                  |
-| `Ctrl + h/j/k/l`            | Seamless Neovim V3 ↔ Tmux split/pane navigation          |
-| `Prefix + C-l`              | Send literal `Ctrl+L` (clear screen) to Fish inside Tmux |
-| `Prefix + [` → `v` → `y`    | Vi copy mode → Wayland clipboard (`wl-copy`) + OSC 52    |
-| `Prefix + z`                | Toggle pane zoom (`󰊓` badge in active tab)              |
-| `Prefix + k` / `Prefix + K` | Kill window / session (with confirmation prompt)         |
-| `Prefix + q`                | Reload `~/.config/tmux/tmux.conf`                        |
+## Customization, Profiles & Hot Reload
 
+- **Hyprland Profiles:** Edit one line in `hypr/.config/hypr/hyprland.lua` (`require("hypr.obsidian.liquid_glass").apply("cinematic")`) to switch between `cinematic`, `balanced`, and `lightweight`, then run `hyprctl reload && hyprctl configerrors`. Because all personal modules use the `hypr.` namespace, Omarchy's `bootstrap.lua` clears their Lua cache automatically on reload.
+- **Fastfetch Artwork:** Edit `fastfetch/.config/fastfetch/sigil.svg`, re-export `rsvg-convert -w 680 -h 510 -o sigil.png sigil.svg`, or tweak thresholds in `fish/.config/fish/config.fish`.
+- **Kitty & Neovim Motion:** Neovim V3's `smear-cursor.nvim` stays active by default (`NVIM_REDUCED_MOTION` is not set globally). For single-engine motion in one session, run `kitty-motion off` or `NVIM_REDUCED_MOTION=1 nvim`.
+- **Private Local Overrides:** Put tokens or private helpers in `~/.config/fish/local.fish` (auto-sourced if present, gitignored).
 
-## Session &amp; Project Workflows
+## Troubleshooting & Rollback
 
-Tmux sessions persist across terminal detaches while the server stays up; they do not survive OS reboots. Hit `Prefix + s` to jump into any existing session or spin up a new project session directly from your Zoxide directory history.
+- **Icons render as boxes:** Verify Kitty uses a Nerd Font (`FiraCode Nerd Font` or `CaskaydiaMono Nerd Font`).
+- **Fastfetch logo blank inside Tmux:** Use `about` (which auto-selects `config-ansi.jsonc`) or run `fastfetch --config ~/.config/fastfetch/config-ansi.jsonc`.
+- **High idle CPU on battery:** Switch Hyprland from `"cinematic"` to `"balanced"` or `"lightweight"` and run `hyprctl reload`.
+- **Safe updates & rollback:**
+  ```bash
+  git -C ~/dotfiles pull --ff-only
+  stow -D -v -d ~/dotfiles -t ~ hypr omarchy fish tmux fastfetch kitty bat lazygit
+  ```
 
-## Kitty Fluid Motion &amp; Neovim V3 Compatibility
+## Credits & License
 
-`kitty/.config/kitty/motion.conf` enables Kitty's native GPU cursor trail (`#7FC9C4`, `decay 0.08 0.28`, `threshold 0`) with `0.55 ease-in-out` blinking.
-
-Neovim V3's own `smear-cursor.nvim` animations are preserved intact (`NVIM_REDUCED_MOTION` is **not** set globally). Kitty does not expose per-application `cursor_trail` toggles without enabling remote-control sockets; if you prefer single-engine cursor motion during an editing session, use either:
-
-- **Disable Kitty trail for one window:** `kitty-motion off` (or comment `include motion.conf` in `~/.config/kitty/kitty.conf` to disable globally).
-- **Disable Neovim smear-cursor for one invocation:** `NVIM_REDUCED_MOTION=1 nvim`.
-- **Switch Kitty motion intensity:** `kitty-motion subtle` or `kitty-motion blade` (presets are also documented in `kitty/.config/kitty/motion.conf`).
-
-## Customization &amp; Local Overrides
-
-- **Fish local overrides:** Put machine-specific exports, tokens, or private functions in `~/.config/fish/local.fish` (auto-sourced if present, gitignored).
-- **Palette &amp; prompt:** Edit `fish/.config/fish/conf.d/10-colors.fish`, `fish/.config/fish/functions/fish_prompt.fish`, and `tmux/.config/tmux/conf/theme.conf`.
-- **Fastfetch:** Edit `fastfetch/.config/fastfetch/config.jsonc` or swap `fastfetch/.config/fastfetch/logo.ansi`. User config at `~/.config/fastfetch/config.jsonc` cleanly overrides system/Omarchy defaults.
-
-## Troubleshooting
-
-- **Missing icons / boxes:** Ensure Kitty uses a Nerd Font (`FiraCode Nerd Font` or `CaskaydiaMono Nerd Font`).
-- **FZF keybindings inactive:** Requires `fzf >= 0.48` (supporting `fzf --fish`).
-- **`Ctrl+L` doesn't clear screen inside Tmux:** `Ctrl+L` is bound to `vim-tmux-navigator` right-pane navigation; use `Prefix + C-l`.
-- **Tmux `Prefix + s` closes immediately:** Verify `fzf` is installed (`command -v fzf`).
-- **Kitty complains about `cursor_trail`:** Upgrade to Kitty `>= 0.37` (tested on `0.49.2`) or comment out `include motion.conf`.
-
-## Safe Updates &amp; Rollback
-
-```bash
-# Pull updates cleanly (changes apply immediately via Stow symlinks)
-git -C ~/dotfiles pull --ff-only
-
-# Unstow any package without deleting repo files
-stow -D -v -d ~/dotfiles -t ~ fish tmux fastfetch kitty
-```
+- Built on [GNU Stow](https://www.gnu.org/software/stow/), [Hyprland](https://hypr.land/), [Omarchy](https://omarchy.org/), [Quickshell](https://quickshell.outfoxxed.me/), [Fish](https://fishshell.com/), [Tmux](https://github.com/tmux/tmux), [Fastfetch](https://github.com/fastfetch-cli/fastfetch), [Kitty](https://sw.kovidgoyal.net/kitty/), and [vim-tmux-navigator](https://github.com/christoomey/vim-tmux-navigator).
+- No separate license file is currently declared; shared as-is for reference.

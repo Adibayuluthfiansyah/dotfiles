@@ -100,7 +100,26 @@ end
 alias reload.fish='source ~/.config/fish/config.fish'
 alias weather='curl wttr.in'
 alias c='clear && printf "\e[3J"'
-alias about='fastfetch'
+function about --description 'Run Obsidian Sigil Ultimate Fastfetch (auto-selects Kitty PNG or Tmux/SSH ANSI fallback)'
+    set -l cols (test -n "$COLUMNS"; and echo $COLUMNS; or echo 100)
+    if set -q KITTY_WINDOW_ID; and not set -q TMUX; and not set -q SSH_CONNECTION
+        if test $cols -ge 130
+            fastfetch --config ~/.config/fastfetch/config-wide.jsonc $argv
+        else if test $cols -ge 90
+            fastfetch $argv
+        else if test $cols -ge 63
+            fastfetch --config ~/.config/fastfetch/config-narrow.jsonc $argv
+        else
+            fastfetch --config ~/.config/fastfetch/config-minimal.jsonc $argv
+        end
+    else
+        if test $cols -ge 90
+            fastfetch --config ~/.config/fastfetch/config-ansi.jsonc $argv
+        else
+            fastfetch --config ~/.config/fastfetch/config-minimal.jsonc $argv
+        end
+    end
+end
 
 # Hyprland & power profile
 alias checkclass='hyprctl clients'

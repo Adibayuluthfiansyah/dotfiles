@@ -28,22 +28,21 @@ require("default.hypr.toggles")
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 
--- ── Personal modules (Adibayu) — loaded LAST so they win over defaults.
--- These adibayu_* files are never touched by Omarchy upgrades (not in any
--- refresh/retire list); after an upgrade only this entry (+hypr/monitors.lua)
--- needs re-applying from git. Stock hypr/*.lua files stay pristine.
-require("lookandfeel")
-require("adibayu_input")
-require("adibayu_tiling")
-require("adibayu_bindings")
-require("envs")
-require("rules")
-require("adibayu_media_key")
-require("bindings.utilities")
-require("theme") -- Koyanagi snapshot 2026-09-08; re-snapshot after `theme set`
-require("animations.omarchy_animations")
-require("adibayu_macos") -- macOS override, keep LAST for look
-require("hyprglass") -- guarded; needs hyprpm plugin loaded
--- NOT required: autostart.lua (launched waybar/mako/swayosd — retired;
--- stock autostart stands) and bindings/clipboard.lua (deleted; stock
--- clipboard is terminal-aware and superior).
+-- ── Personal modules (Adibayu) — pakai prefix `hypr.` agar `bootstrap.lua`
+-- otomatis membersihkan cache Lua (`package.loaded`) pada setiap `hyprctl reload`.
+-- Rantai 4-lapisan lama (lookandfeel, frozen theme, omarchy_animations, adibayu_macos)
+-- digantikan oleh satu sumber kebenaran modular: `hypr.obsidian.*`.
+-- Profil performa: "cinematic" (default) | "balanced" | "lightweight"
+require("hypr.obsidian.liquid_glass").apply("cinematic")
+require("hypr.obsidian.rules").apply({ float_rounding = 10 })
+
+require("hypr.adibayu_input")
+require("hypr.adibayu_tiling")
+require("hypr.adibayu_bindings")
+require("hypr.envs")
+require("hypr.adibayu_media_key")
+require("hypr.bindings.utilities")
+require("hypr.hyprglass") -- guarded; hanya aktif jika hyprpm plugin dimuat
+-- NOT required: autostart.lua (retired waybar/mako/swayosd),
+-- lookandfeel.lua / theme.lua / animations/omarchy_animations.lua / adibayu_macos.lua
+-- (digantikan oleh hypr.obsidian.liquid_glass & hypr.obsidian.rules).
