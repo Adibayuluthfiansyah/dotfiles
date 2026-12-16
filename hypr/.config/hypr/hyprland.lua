@@ -34,7 +34,7 @@ require("default.hypr.toggles")
 -- digantikan oleh satu sumber kebenaran modular: `hypr.obsidian.*`.
 -- Profil performa: "cinematic" (default) | "balanced" | "lightweight"
 require("hypr.obsidian.liquid_glass").apply("cinematic")
-require("hypr.obsidian.rules").apply({ float_rounding = 10 })
+require("hypr.obsidian.rules").apply({ float_rounding = 13 })
 
 require("hypr.adibayu_input")
 require("hypr.adibayu_tiling")

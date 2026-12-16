@@ -1,0 +1,78 @@
+#!/bin/bash
+# Called by Omarchy after rendering the terminal palette.
+set -eu
+python3 -B - <<'PY'
+import re
+from math import dist
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+theme = Path.home() / ".local/state/omarchy/current/theme"
+config = (theme / "kitty.conf").read_text()
+colors = {key: bytes.fromhex(value) for key, value in
+          re.findall(r"^(\w+)\s+#([0-9a-fA-F]{6})\s*$", config, re.M)}
+bg = colors["background"]
+
+
+def luminance(rgb):
+    def linear(c):
+        return c / 3294.6 if c <= 10 else ((c / 255 + .055) / 1.055) ** 2.4
+    return sum(w * linear(c) for w, c in zip((.2126, .7152, .0722), rgb))
+
+
+def mix(a, b, t):
+    return bytes(round(x + t * (y - x)) for x, y in zip(a, b))
+
+
+def readable(color, minimum=4.5, background=bg):
+    ground = luminance(background) + .05
+    pole = bytes(3) if ground >= (1.05 * .05) ** .5 else bytes([255] * 3)
+    for step in range(41):
+        adjusted = mix(color, pole, step / 40)
+        ratio = (luminance(adjusted) + .05) / ground
+        if max(ratio, 1 / ratio) >= minimum:
+            return adjusted.hex()
+    return pole.hex()
+
+
+accent = colors.get("active_border_color", colors["color6"])
+fg = colors["foreground"]
+selection = colors.get("selection_background", mix(bg, accent, .25))
+if abs(luminance(selection) - luminance(bg)) < .025:
+    selection = mix(bg, bytes.fromhex(readable(accent)), .32)
+
+# Keep the first eight prompt roles in order, followed by syntax and selection.
+palette = [
+    readable(accent), readable(mix(bg, accent, .42), 3),
+    readable(mix(bg, fg, .70)), readable(colors["color15"], 7),
+    *(readable(colors[key]) for key in ("color1", "color2", "color3", "color6")),
+    readable(fg), readable(mix(bg, fg, .53)), selection.hex(),
+    readable(colors.get("selection_foreground", fg), background=selection),
+]
+
+
+def pick(indices, avoid, separation):
+    # Prefer the theme's normal ANSI tones. Check the final RGB values after
+    # contrast correction and fall back to the most distinct available tone.
+    blocked = [bytes.fromhex(value) for value in avoid]
+    choices = {}
+    for i in indices:
+        tone = readable(colors[f"color{i}"])
+        gap = min(dist(bytes.fromhex(tone), other) for other in blocked)
+        if gap >= separation:
+            return tone
+        choices[tone] = gap
+    return max(choices, key=choices.get)
+
+
+# Keep red and green reserved for status. Bold also marks commands in grayscale.
+primary, text = palette[0], palette[8]
+command = pick((6, 4, 5, 14, 12, 13, 3, 11), (primary, text), 50)
+option = pick((4, 5, 6, 12, 13, 14, 3, 11), (command, text, primary), 21)
+palette.extend((command, option))
+with NamedTemporaryFile(mode="w", dir=theme, delete=False) as output:
+    # Existing shells still read eight prompt colors from the first line.
+    print(*palette[:8], file=output)
+    print(*palette[8:], file=output)
+Path(output.name).replace(theme / "m1-prompt.colors")
+PY

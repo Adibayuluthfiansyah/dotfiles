@@ -1,45 +1,91 @@
--- obsidian/liquid_glass.lua — Obsidian Liquid Glass (Final Production Module)
--- Default permanen: profil "cinematic" (Slow Metallic Shimmer + Subtle Breathing Glow
--- + Luminous Focus Pulse), dengan alternatif "balanced" (event-driven, 0 idle redraw)
--- dan "lightweight" (reduced motion, 1 blur pass).
--- Dipanggil via `require("hypr.obsidian.liquid_glass")` agar `bootstrap.lua`
--- otomatis membersihkan cache Lua pada setiap `hyprctl reload`.
+-- Obsidian Liquid Glass. The cinematic profile follows Omarchy.
 local M = {}
 
+-- Read the active Omarchy palette once per config reload. No timer or shell command.
+local function frame()
+  local palette = {}
+  local f = io.open(os.getenv("HOME") .. "/.local/state/omarchy/current/theme/colors.toml", "r")
+  if f then
+    for line in f:lines() do
+      local key, hex = line:match([=[^%s*([%w_]+)%s*=%s*["']#?(%x%x%x%x%x%x)["']]=])
+      if key then palette[key] = hex end
+    end
+    f:close()
+  end
+
+  local function rgb(hex)
+    return { tonumber(hex:sub(1,2),16), tonumber(hex:sub(3,4),16), tonumber(hex:sub(5,6),16) }
+  end
+  local function mix(a, b, t)
+    local out = {}
+    for i = 1, 3 do out[i] = math.floor(a[i] + (b[i] - a[i]) * t + .5) end
+    return out
+  end
+  local function rgba(c, opacity)
+    return ("rgba(%02x%02x%02x%02x)"):format(c[1], c[2], c[3], opacity)
+  end
+  local function linear(v)
+    return v <= 10 and v / 3294.6 or ((v / 255 + .055) / 1.055) ^ 2.4
+  end
+  local function luma(c)
+    return .2126 * linear(c[1]) + .7152 * linear(c[2]) + .0722 * linear(c[3])
+  end
+
+  local bg = rgb(palette.background or palette.color0 or "161616")
+  local fg = rgb(palette.foreground or palette.color7 or "dddddd")
+  local accent = rgb(palette.accent or palette.color6 or palette.foreground or "ababab")
+  local ground = luma(bg) + .05
+  local light = ground > math.sqrt(.0525)
+  local black, white = rgb("000000"), rgb("ffffff")
+  local pole = light and black or white
+  -- Keep the body of the active edge visible on low-contrast themes.
+  for step = 0, 20 do
+    local c = mix(accent, pole, step / 20)
+    local ratio = (luma(c) + .05) / ground
+    if math.max(ratio, 1 / ratio) >= 4 then accent = c; break end
+  end
+  local glint = mix(accent, white, light and .07 or .36)
+  local edge = mix(bg, accent, light and .66 or .52)
+  local shade = mix(black, accent, .09)
+  return {
+    active = { colors = {
+      rgba(accent, 216), rgba(glint, 255), rgba(accent, 222),
+      rgba(edge, 196), rgba(edge, 205), rgba(accent, 218),
+    }, angle = 45 },
+    inactive = rgba(mix(bg, fg, light and .36 or .30), 161),
+    glow = rgba(accent, light and 24 or 43),
+    shadow = rgba(shade, light and 88 or 158),
+    ambient = rgba(black, light and 35 or 66),
+  }
+end
+
+local rim = frame()
+
 M.profiles = {
-  -- DEFAULT: Pantulan cahaya bergerak pelan (shimmer) + breathing glow halus
-  -- Optimasi Intel Iris Xe 165 Hz: blur passes = 2 (hemat 1 pass vs 3), motion_blur = false
   cinematic = {
     gaps_in = 8,
     gaps_out = 13,
     blur_passes = 2,
     blur_size = 7,
     glow_enabled = true,
-    glow_range = 14,
-    glow_color = { colors = { "rgba(92e6e060)", "rgba(24545c30)", "rgba(0c202614)" }, angle = 45 },
-    glow_inactive = "rgba(0a181d10)",
-    shadow_range = 36,
-    shadow_color = { colors = { "rgba(072630d4)", "rgba(00000099)" }, angle = 45 },
-    shadow_inactive = "rgba(0000004d)",
-    active_border = {
-      colors = {
-        "rgba(f2fffef8)", -- glacier specular highlight
-        "rgba(8ce0daf2)", -- luminous glacier teal
-        "rgba(2c636bd4)", -- brushed dark teal-steel
-        "rgba(0d1d22dd)", -- obsidian shadow core
-        "rgba(7fc9c4e0)", -- counter metallic sheen
-      },
-      angle = 45,
-    },
-    inactive_border = "rgba(1c343cbb)",
-    border_speed = 5.5,
-    borderangle_speed = 92.0,
-    borderangle_style = "loop",
-    glow_speed = 6.0,
-    glowangle_speed = 100.0,
-    glowangle_style = "loop",
-    shadowangle_speed = 12.0,
-    shadowangle_style = "once",
+    glow_range = 8,
+    glow_color = rim.glow,
+    glow_inactive = "rgba(00000000)",
+    shadow_range = 25,
+    shadow_color = rim.shadow,
+    shadow_inactive = rim.ambient,
+    active_border = rim.active,
+    inactive_border = rim.inactive,
+    rounding = 13,
+    rounding_power = 3.0,
+    shadow_offset = "0 5",
+    border_speed = 2.6,
+    borderangle_speed = 18.0,
+    borderangle_style = "once",
+    borderangle_curve = "rimSweep",
+    glow_speed = 2.8,
+    shadow_speed = 3.2,
+    focus_curve = "crispOut",
     motion_blur = false,
     reduced_motion = false,
   },
@@ -162,8 +208,8 @@ function M.apply(profile_name)
     },
 
     decoration = {
-      rounding = 10,
-      rounding_power = 3.5,
+      rounding = p.rounding or 10,
+      rounding_power = p.rounding_power or 3.5,
       active_opacity = 0.95,
       inactive_opacity = 0.85,
       fullscreen_opacity = 1.0,
@@ -198,7 +244,7 @@ function M.apply(profile_name)
         range = p.shadow_range,
         render_power = 3,
         sharp = false,
-        offset = "0 7",
+        offset = p.shadow_offset or "0 7",
         scale = 1.0,
         color = p.shadow_color,
         color_inactive = p.shadow_inactive,
@@ -251,6 +297,8 @@ function M.apply(profile_name)
   })
 
   -- Curves
+  -- One pass with a gentle start and finish, no easing overshoot.
+  hl.curve("rimSweep", { type = "bezier", points = { { 0.36, 0.05 }, { 0.63, 0.97 } } })
   hl.curve("obsMain",     { type = "bezier", points = { { 0.18, 1.0 },  { 0.32, 1.0 } } })
   hl.curve("obsIn",       { type = "bezier", points = { { 0.22, 1.04 }, { 0.36, 1.0 } } })
   hl.curve("pulseSettle", { type = "bezier", points = { { 0.18, 1.14 }, { 0.36, 1.0 } } })
@@ -284,19 +332,19 @@ function M.apply(profile_name)
     hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.5, bezier = "obsIn", style = "popin 90%" })
     hl.animation({ leaf = "windowsOut", enabled = true, speed = 3.4, bezier = "obsMain", style = "popin 92%" })
     hl.animation({ leaf = "windowsMove", enabled = true, speed = 4.0, bezier = "obsMain", style = "slide" })
-    hl.animation({ leaf = "border", enabled = true, speed = p.border_speed, bezier = "pulseSettle" })
+    hl.animation({ leaf = "border", enabled = true, speed = p.border_speed, bezier = p.focus_curve or "pulseSettle" })
     hl.animation({
       leaf = "borderangle",
       enabled = p.borderangle_style ~= nil,
       speed = p.borderangle_speed,
-      bezier = p.borderangle_style == "loop" and "linear" or "pulseSettle",
+      bezier = p.borderangle_curve or (p.borderangle_style == "loop" and "linear" or "pulseSettle"),
       style = p.borderangle_style,
     })
     hl.animation({ leaf = "fade", enabled = true, speed = 3.0, bezier = "obsMain" })
     hl.animation({ leaf = "fadeIn", enabled = true, speed = 2.5, bezier = "obsMain" })
     hl.animation({ leaf = "fadeOut", enabled = true, speed = 2.5, bezier = "obsMain" })
     hl.animation({ leaf = "fadeSwitch", enabled = true, speed = 3.2, bezier = "obsMain" })
-    hl.animation({ leaf = "fadeGlow", enabled = p.glow_enabled, speed = p.glow_speed, bezier = "pulseSettle" })
+    hl.animation({ leaf = "fadeGlow", enabled = p.glow_enabled, speed = p.glow_speed, bezier = p.focus_curve or "pulseSettle" })
     hl.animation({
       leaf = "glowangle",
       enabled = p.glow_enabled and p.glowangle_style ~= nil,
@@ -304,7 +352,7 @@ function M.apply(profile_name)
       bezier = p.glowangle_style == "loop" and "linear" or "pulseSettle",
       style = p.glowangle_style,
     })
-    hl.animation({ leaf = "fadeShadow", enabled = true, speed = 5.5, bezier = "obsMain" })
+    hl.animation({ leaf = "fadeShadow", enabled = true, speed = p.shadow_speed or 5.5, bezier = "obsMain" })
     hl.animation({
       leaf = "shadowangle",
       enabled = p.shadowangle_style ~= nil,
@@ -320,6 +368,7 @@ function M.apply(profile_name)
   end
 
   -- Layer blur rules
+  hl.layer_rule({ name = "obsidian-blur-omarchy-bar", match = { namespace = "omarchy-bar" }, blur = true, ignore_alpha = 0.20, blur_popups = true })
   hl.layer_rule({ name = "obsidian-blur-rofi", match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.2 })
   hl.layer_rule({ name = "obsidian-blur-walker", match = { namespace = "walker" }, blur = true, ignore_alpha = 0.2 })
   hl.layer_rule({ name = "obsidian-blur-notifications", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.2 })
