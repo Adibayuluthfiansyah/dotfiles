@@ -16,6 +16,10 @@ Arch Linux desktop configuration layered on [Omarchy](https://omarchy.org/), [Hy
 
 ![Fastfetch ASCII relief, adaptive Fish prompt, Kitty, and Tmux](assets/demo/terminal.png)
 
+### Developer Toolkit
+
+![Developer toolkit: eza tree, fzf with bat preview, and floating Lazygit popup](assets/demo/toolkit.gif)
+
 ---
 
 ## What Omarchy Owns vs. What This Repo Adds
@@ -51,7 +55,7 @@ Arch Linux desktop configuration layered on [Omarchy](https://omarchy.org/), [Hy
 
 ```text
 dotfiles/
-├── assets/demo/  # Live desktop, bar motion, and terminal captures
+├── assets/demo/  # Live desktop, bar motion, terminal, and toolkit captures
 ├── bat/          # Bat syntax and colored man-page config
 ├── fastfetch/    # Responsive ASCII Fastfetch configs (wide, standard, narrow, ansi, minimal)
 ├── fish/         # Fish 4.x config, native prompt, syntax colors, aliases, and CLI helpers
