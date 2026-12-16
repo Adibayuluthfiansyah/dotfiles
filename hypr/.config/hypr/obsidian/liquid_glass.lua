@@ -1,7 +1,7 @@
 -- Obsidian Liquid Glass. The cinematic profile follows Omarchy.
 local M = {}
 
--- Read the active Omarchy palette once per config reload. No timer or shell command.
+-- Read the active Omarchy palette once per config reload. No shell command or palette polling.
 local function frame()
   local palette = {}
   local f = io.open(os.getenv("HOME") .. "/.local/state/omarchy/current/theme/colors.toml", "r")
@@ -79,12 +79,12 @@ M.profiles = {
     rounding = 13,
     rounding_power = 3.0,
     shadow_offset = "0 5",
-    border_speed = 2.6,
-    borderangle_speed = 18.0,
+    border_speed = 2.1,
+    borderangle_speed = 12.0,
     borderangle_style = "once",
     borderangle_curve = "rimSweep",
-    glow_speed = 2.8,
-    shadow_speed = 3.2,
+    glow_speed = 2.4,
+    shadow_speed = 2.8,
     focus_curve = "crispOut",
     motion_blur = false,
     reduced_motion = false,
@@ -329,8 +329,8 @@ function M.apply(profile_name)
   else
     hl.animation({ leaf = "global", enabled = true, speed = 4.0, bezier = "obsMain" })
     hl.animation({ leaf = "windows", enabled = true, speed = 4.0, bezier = "obsMain", style = "slide" })
-    hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.5, bezier = "obsIn", style = "popin 90%" })
-    hl.animation({ leaf = "windowsOut", enabled = true, speed = 3.4, bezier = "obsMain", style = "popin 92%" })
+    hl.animation({ leaf = "windowsIn", enabled = true, speed = 3.1, bezier = "obsIn", style = "popin 95%" })
+    hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.3, bezier = "obsMain", style = "popin 97%" })
     hl.animation({ leaf = "windowsMove", enabled = true, speed = 4.0, bezier = "obsMain", style = "slide" })
     hl.animation({ leaf = "border", enabled = true, speed = p.border_speed, bezier = p.focus_curve or "pulseSettle" })
     hl.animation({
@@ -363,8 +363,38 @@ function M.apply(profile_name)
     hl.animation({ leaf = "layers", enabled = true, speed = 3.2, bezier = "obsMain" })
     hl.animation({ leaf = "layersIn", enabled = true, speed = 3.2, bezier = "obsMain", style = "fade" })
     hl.animation({ leaf = "layersOut", enabled = true, speed = 2.0, bezier = "crispOut", style = "fade" })
-    hl.animation({ leaf = "workspaces", enabled = true, speed = 4.5, bezier = "obsMain", style = "slide" })
+    hl.animation({ leaf = "workspaces", enabled = true, speed = 3.2, bezier = "obsMain", style = "slide" })
     hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.5, bezier = "obsMain", style = "slidevert" })
+  end
+
+  -- Move the glint across the existing gradient, then park it between passes.
+  if active_name == "cinematic" then
+    local base = p.active_border
+    local function lightAt(i)
+      local colors = {table.unpack(base.colors)}
+      colors[2], colors[i] = colors[1], colors[2]
+      return {colors = colors, angle = base.angle}
+    end
+    local steps = {lightAt(3), lightAt(4), lightAt(5), base}
+    local timer
+    local function sweep()
+      local w = hl.get_active_window()
+      local monitor = hl.get_active_monitor()
+      if not w or w.fullscreen ~= 0 or not monitor or not monitor.dpms_status then return end
+
+      for i, gradient in ipairs(steps) do
+        hl.timer(function()
+          hl.config({general = {col = {active_border = gradient}}})
+        end, {timeout = 185 * i, type = "oneshot"})
+      end
+    end
+
+    hl.on("window.active", function()
+      -- One clock for all windows. Focus changes cannot restart the sweep.
+      if timer then return end
+      timer = hl.timer(sweep, {timeout = 30000, type = "repeat"})
+      sweep()
+    end)
   end
 
   -- Layer blur rules

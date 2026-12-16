@@ -57,13 +57,15 @@ function fish_prompt
     set -l warning $colors[7]
     set -l info $colors[8]
     if contains -- --final-rendering $argv
-        set_color $accent; echo -n "❯ "; set_color normal; return
+        set_color $muted
+        test $last_status -ne 0; and set_color $err
+        echo -n "❯ "; set_color normal; return
     end
 
     set -l cols (test -n "$COLUMNS"; and echo $COLUMNS; or echo 100)
-    set -l acc $accent; set -l rail $edge; set -l glyph $success
+    set -l rail $edge; set -l glyph $success
     if test $last_status -ne 0
-        set acc $err; set rail $err; set glyph $err
+        set rail $err; set glyph $err
     end
 
     set -l short_path (prompt_pwd --dir-length=1 --full-length-dirs=(test $cols -lt 68; and echo 1; or echo 2))
@@ -72,7 +74,7 @@ function fish_prompt
     set -l parent (path dirname -- "$short_path")
 
     if test $cols -lt 68
-        set_color $acc; echo -n "󰉋 "
+        set_color $accent; echo -n "󰉋 "
         if test "$parent" != "." -a "$parent" != "$short_path"
             set_color $muted; echo -n "$parent/"
         end
@@ -81,14 +83,14 @@ function fish_prompt
         set_color --bold $glyph; echo -n "❯ "; set_color normal; return
     end
 
-    set_color --bold $rail; echo -n "┏─ "
+    set_color $rail; echo -n "╭─ "
     if test (id -u) -eq 0
         set_color --bold $err; echo -n "󰌾 root "
     else if set -q SSH_CONNECTION
         set_color $warning; echo -n "󰣀 "(prompt_hostname)" "
     end
 
-    set_color $acc; echo -n "󰉋 "
+    set_color $accent; echo -n "󰉋 "
     if test "$parent" != "." -a "$parent" != "$short_path"
         set_color $muted; echo -n "$parent/"
     end
@@ -105,7 +107,7 @@ function fish_prompt
     end
 
     echo ""
-    set_color --bold $rail; echo -n "┗─ "
+    set_color $rail; echo -n "╰─ "
     if test $last_status -ne 0
         set_color --bold $err; echo -n " $last_status "
     end

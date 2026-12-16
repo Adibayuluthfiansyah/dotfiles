@@ -126,8 +126,8 @@ Item {
     height: strip.pitch - 8
     x: strip.targetX + (strip.step - width) / 2
     y: 4
-    opacity: sun.traveling ? 0.64 : 0.55
-    Behavior on x { NumberAnimation { duration: 205; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+    opacity: sun.traveling ? 0.58 : 0.51
+    Behavior on x { NumberAnimation { duration: 198; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
     Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     gradient: Gradient {
       orientation: Gradient.Horizontal
@@ -164,11 +164,11 @@ Item {
     y: strip.targetY
     readonly property bool traveling: across.running || along.running
     transform: Translate {
-      y: sun.traveling && !strip.vertical ? -1.2 : 0
+      y: sun.traveling && !strip.vertical ? -0.9 : 0
       Behavior on y { NumberAnimation { duration: sun.traveling ? 68 : 115; easing.type: Easing.OutCubic } }
     }
-    Behavior on x { NumberAnimation { id: across; duration: 195; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
-    Behavior on y { NumberAnimation { id: along; duration: 195; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+    Behavior on x { NumberAnimation { id: across; duration: 182; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+    Behavior on y { NumberAnimation { id: along; duration: 182; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
 
     // Static cached sculptural orb plate with understated MultiEffect elevation shadow.
     Canvas {
@@ -188,7 +188,7 @@ Item {
         shadowColor: Qt.rgba(0, 0, 0, strip.isDarkPaper ? 0.27 : 0.20)
         shadowBlur: 0.54
         shadowHorizontalOffset: 1.0
-        shadowVerticalOffset: sun.traveling ? 1.9 : 1.0
+        shadowVerticalOffset: sun.traveling ? 1.6 : 1.0
         Behavior on shadowVerticalOffset { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
       }
       onPaint: {
@@ -250,7 +250,7 @@ Item {
       anchors.verticalCenterOffset: strip.labelOffset
       font.family: "Inter Display"
       font.features: { "tnum": 1 }
-      font.weight: Font.Bold
+      font.weight: Font.DemiBold
       font.pixelSize: 13
       font.letterSpacing: 0
       text: String(strip.current).padStart(2, "0")
@@ -290,8 +290,8 @@ Item {
       height: strip.pitch
       x: strip.targetX
       y: strip.targetY
-      Behavior on x { NumberAnimation { duration: 204 + index * 16; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
-      Behavior on y { NumberAnimation { duration: 204 + index * 16; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+      Behavior on x { NumberAnimation { duration: 206 + index * 12; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+      Behavior on y { NumberAnimation { duration: 206 + index * 12; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
       Rectangle {
         opacity: (.70 - parent.index * .19) * (sun.traveling ? 0.76 : 1.0)
         width: parent.modelData * strip.pitch / 40
@@ -326,7 +326,7 @@ Item {
         font.weight: modelData.busy ? Font.DemiBold : Font.Medium
         color: hit.containsMouse ? strip.light : strip.textColor
         opacity: hit.containsMouse ? 1.0 : (modelData.busy ? 0.94 : (strip.isDarkPaper ? 0.71 : 0.82))
-        scale: hit.pressed ? 0.92 : 1.0
+        scale: hit.pressed ? 0.96 : 1.0
         Behavior on y { NumberAnimation { duration: 95; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 110; easing.type: Easing.OutCubic } }
