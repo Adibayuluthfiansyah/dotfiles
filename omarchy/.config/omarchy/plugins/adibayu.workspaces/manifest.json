@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "adibayu.workspaces",
   "name": "Workspaces",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Omarchy",
   "description": "Workspace number indicators",
   "kinds": [
     "bar-widget"
   ],
   "entryPoints": {
-    "barWidget": "Workspaces.qml"
+    "barWidget": "shoreline/Workspaces.qml"
   },
   "barWidget": {
     "displayName": "Workspaces",

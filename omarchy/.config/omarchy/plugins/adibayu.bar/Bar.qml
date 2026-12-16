@@ -3,8 +3,10 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "BarModel.js" as BarModel
 
@@ -65,24 +67,34 @@ Item {
   property bool centerHoverRevealSuppressed: false
   property int barConfigSerial: 0
   property string position: "top"
-  // Resolves through fontconfig at paint time (Style.font.family defaults
-  // to "monospace"), so changing the system font (via `omarchy-font-set`)
-  // updates the bar without a reload.
-  property string fontFamily: Style.font.family
+  // A fixed-width face keeps changing network rates from moving adjacent controls.
+  property string fontFamily: "CaskaydiaMono Nerd Font"
   // Bound to the central Color singleton so the bar tracks shell.toml's
   // [bar] section. Property names kept for the rest of this file's bindings.
-  property color themeForeground: Color.bar.text
-  property color themeContrastForeground: Color.background
-  property color transparentForeground: Color.bar.text
+  // Keep native bar overrides unless their ink vanishes against the theme.
+  function luminance(c) {
+    function linear(v) { return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }
+    return .2126 * linear(c.r) + .7152 * linear(c.g) + .0722 * linear(c.b)
+  }
+  readonly property real paperLuma: luminance(themeContrastForeground)
+  property color themeForeground: {
+    const ink = Commons.Color.bar.text
+    const l = luminance(ink)
+    return (Math.max(l, paperLuma)+.05) / (Math.min(l, paperLuma)+.05) >= 4.5
+      ? ink : paperLuma > .179 ? "black" : "white"
+  }
+  property bool protectGlass: false
+  property color themeContrastForeground: Commons.Color.background
+  property color transparentForeground: Commons.Color.bar.text
   property color foreground: themeForeground
   property color barForeground: useTransparentForeground ? transparentForeground : themeForeground
   property bool foregroundAnimationEnabled: true
-  property color background: Color.bar.background
-  property color urgent: Color.bar.active
+  property color background: Commons.Color.bar.background
+  property color urgent: Commons.Color.bar.active
 
-  Behavior on barForeground { enabled: root.foregroundAnimationEnabled; ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
-  Behavior on background { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
-  Behavior on urgent { ColorAnimation { duration: 420; easing.type: Easing.InOutCubic } }
+  Behavior on barForeground { enabled: root.foregroundAnimationEnabled; ColorAnimation { duration: 160; easing.type: Easing.InOutCubic } }
+  Behavior on background { ColorAnimation { duration: 160; easing.type: Easing.InOutCubic } }
+  Behavior on urgent { ColorAnimation { duration: 160; easing.type: Easing.InOutCubic } }
   property var tooltipTarget: null
   property var pendingTooltipTarget: null
   property string tooltipText: ""
@@ -553,7 +565,7 @@ Item {
   }
 
   readonly property bool vertical: position === "left" || position === "right"
-  readonly property int barSize: vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
+  readonly property int barSize: vertical ? Style.bar.sizeVertical : Math.max(42, Style.bar.sizeHorizontal)
 
   function normalizePosition(value) {
     return BarModel.normalizePosition(value)
@@ -608,7 +620,7 @@ Item {
         var slot = moduleSlots[s]
         if (!slot || slot.region !== change.region || slot.moduleName !== entryId(change.entry)) continue
         var item = slot.activeItem
-        if (item && "settings" in item) item.settings = settings
+        if (item && !slot.commandCustom && "settings" in item) item.settings = settings
       }
     }
   }
@@ -1036,7 +1048,7 @@ Item {
       foregroundAnimationEnabled = false
       useTransparentForeground = false
       transparent = false
-      transparentForeground = themeForeground
+      scheduleTransparentForegroundRefresh()
       restoreForegroundAnimation()
       return
     }
@@ -1050,20 +1062,19 @@ Item {
   }
 
   function scheduleTransparentForegroundRefresh() {
-    if (!requestedTransparent) {
-      transparentForeground = themeForeground
-      return
-    }
-    transparentForegroundTimer.restart()
+    // Reuse the wallpaper decision for the translucent horizontal capsule.
+    if (requestedTransparent || !vertical) transparentForegroundTimer.restart()
   }
 
   function refreshTransparentForeground() {
-    if (!requestedTransparent || transparentForegroundProc.running) return
-
+    if (transparentForegroundProc.running) {
+      transparentForegroundProc.pending = true
+      return
+    }
     transparentForegroundProc.command = [
       "omarchy-bar-text-color",
       root.position,
-      String(root.barSize),
+      String(root.requestedTransparent ? root.barSize : root.barSize + 18),
       colorHex(root.themeForeground),
       colorHex(root.themeContrastForeground)
     ]
@@ -1084,11 +1095,20 @@ Item {
 
   Process {
     id: transparentForegroundProc
+    property bool pending: false
+    onExited: {
+      if (pending) root.scheduleTransparentForegroundRefresh()
+      pending = false
+    }
     stdout: SplitParser {
       onRead: function(line) {
         var value = String(line || "").trim()
         if (!/^#[0-9A-Fa-f]{6}$/.test(value)) return
 
+        if (value !== transparentForegroundProc.command[3] && value !== transparentForegroundProc.command[4]) return
+        if (transparentForegroundProc.command[3] !== root.colorHex(root.themeForeground) ||
+            transparentForegroundProc.command[4] !== root.colorHex(root.themeContrastForeground)) return
+        root.protectGlass = value === transparentForegroundProc.command[4]
         root.foregroundAnimationEnabled = false
         root.transparentForeground = value
         if (root.requestedTransparent) {
@@ -1234,7 +1254,7 @@ Item {
   component BarPanel: PanelWindow {
     id: barWindow
 
-    // Island input mask: only the capsule receives clicks.
+    // Keep the input mask aligned with the rendered bar.
     mask: Region { item: barContentLoader.item && barContentLoader.item.island ? barContentLoader.item.island : null }
 
     // Hiding parks the bar just past its screen edge instead of unmapping it.
@@ -1242,20 +1262,23 @@ Item {
     // reveal has to rebuild them — new surface, re-shaped glyphs, re-uploaded
     // textures — which measures ~150ms against ~20ms to tear down. Parking
     // keeps the surface alive, so showing is only a margin change.
+    readonly property int topGap: root.vertical ? 0 : 8
+    readonly property int sideGap: root.vertical ? 0 : 40
+    readonly property int shadowApron: root.vertical ? 0 : 16
     visible: !remapGuard.remapping
-    exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Auto
+    exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Normal
+    exclusiveZone: root.barHidden ? 0 : topGap + root.barSize
 
     ScreenMoveRemap {
       id: remapGuard
       window: barWindow
     }
 
-    // Island: float gap on the anchored edge (parking wins when hidden).
     margins {
-      top: root.barHidden && root.position === "top" ? -root.barSize : (root.position === "top" ? Style.space(6) : 0)
-      bottom: root.barHidden && root.position === "bottom" ? -root.barSize : (root.position === "bottom" ? Style.space(6) : 0)
-      left: root.barHidden && root.position === "left" ? -root.barSize : (root.position === "left" ? Style.space(6) : 0)
-      right: root.barHidden && root.position === "right" ? -root.barSize : (root.position === "right" ? Style.space(6) : 0)
+      top: root.barHidden && root.position === "top" ? -(topGap + root.barSize + shadowApron) : 0
+      bottom: root.barHidden && root.position === "bottom" ? -(topGap + root.barSize + shadowApron) : 0
+      left: root.barHidden && root.position === "left" ? -root.barSize : 0
+      right: root.barHidden && root.position === "right" ? -root.barSize : 0
     }
 
     anchors {
@@ -1266,8 +1289,7 @@ Item {
     }
 
     implicitWidth: root.vertical ? root.barSize : 0
-    implicitHeight: root.vertical ? 0 : root.barSize
-    // Island: window transparent; capsule Rectangle carries the background.
+    implicitHeight: root.vertical ? 0 : topGap + root.barSize + shadowApron
     color: "transparent"
     surfaceFormat.opaque: false
     WlrLayershell.namespace: "omarchy-bar"
@@ -1335,8 +1357,8 @@ Item {
         id: tooltipBubble
         implicitWidth: tooltipLabel.implicitWidth + 20
         implicitHeight: tooltipLabel.implicitHeight + 14
-        color: Color.tooltip.background
-        borderSpec: Border.surfaceSpec("tooltip", "border", Color.tooltip.border, 1)
+        color: Commons.Color.tooltip.background
+        borderSpec: Border.surfaceSpec("tooltip", "border", Commons.Color.tooltip.border, 1)
         radius: Style.cornerRadius
 
         Text {
@@ -1344,7 +1366,7 @@ Item {
           textFormat: Text.PlainText
           anchors.centerIn: parent
           text: root.tooltipText
-          color: Color.tooltip.text
+          color: Commons.Color.tooltip.text
           font.family: root.fontFamily
           font.pixelSize: Style.font.body
           horizontalAlignment: Text.AlignHCenter
@@ -1357,168 +1379,166 @@ Item {
       id: horizontalBar
 
       Item {
-        id: hbar
+        id: hbarWrapper
         anchors.fill: parent
+        readonly property var island: hbar
+        readonly property color bgBase: Commons.Color.background
+        readonly property color fgBase: root.barForeground
+        readonly property bool isDarkSurface: root.paperLuma < .179
+        readonly property int pillRadius: Math.round(root.barSize / 2)
 
-        readonly property var island: islandRow
-        readonly property int islandPad: Style.space(8)
-        readonly property int groupGap: Style.space(8)
-        readonly property int pillPad: Style.space(5)
-
-        // Obsidian Glass — Elite: dimensional liquid-glass capsule + metallic rim + event-driven sheen sweep!
+        // True floating Liquid Glass capsule with refined, airy MultiEffect drop shadow.
         Rectangle {
-          id: glassCapsule
-          anchors.fill: islandRow
-          anchors.margins: -hbar.islandPad
-          radius: height / 2
-          clip: true
-          gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0.08, 0.18, 0.22, 0.92) }
-            GradientStop { position: 0.45; color: Qt.rgba(0.03, 0.08, 0.11, 0.88) }
-            GradientStop { position: 1.0; color: Qt.rgba(0.015, 0.04, 0.06, 0.95) }
-          }
-          border.width: 1
-          border.color: root.barHovered ? Qt.rgba(0.65, 0.96, 0.93, 0.82) : Qt.rgba(0.50, 0.82, 0.80, 0.52)
-          Behavior on border.color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+          id: glassSubstrateSource
+          x: barWindow.sideGap
+          y: root.position === "bottom" ? barWindow.shadowApron : barWindow.topGap
+          width: Math.max(0, parent.width - barWindow.sideGap * 2)
+          height: root.barSize
+          radius: hbarWrapper.pillRadius
+          visible: false
+          // Opposite-polarity wallpaper needs a denser backing, not inverted modules.
+          color: root.protectGlass ? Qt.rgba(hbarWrapper.bgBase.r, hbarWrapper.bgBase.g, hbarWrapper.bgBase.b, .91)
+            : hbarWrapper.isDarkSurface
+            ? Qt.rgba(hbarWrapper.bgBase.r * 0.84 + hbarWrapper.fgBase.r * 0.16,
+                      hbarWrapper.bgBase.g * 0.84 + hbarWrapper.fgBase.g * 0.16,
+                      hbarWrapper.bgBase.b * 0.84 + hbarWrapper.fgBase.b * 0.16, 0.30)
+            : Qt.rgba(hbarWrapper.bgBase.r * 0.88 + 0.12,
+                      hbarWrapper.bgBase.g * 0.88 + 0.12,
+                      hbarWrapper.bgBase.b * 0.88 + 0.12, 0.50)
+        }
 
-          // Inset metallic bevel rim
+        MultiEffect {
+          source: glassSubstrateSource
+          anchors.fill: glassSubstrateSource
+          visible: !root.transparent
+          shadowEnabled: true
+          shadowColor: Qt.rgba(0, 0, 0, hbarWrapper.isDarkSurface ? 0.62 : 0.26)
+          shadowBlur: 0.72
+          shadowHorizontalOffset: 0
+          shadowVerticalOffset: root.position === "bottom" ? -4 : 4.5
+        }
+
+        Item {
+          id: hbar
+          x: barWindow.sideGap
+          y: root.position === "bottom" ? barWindow.shadowApron : barWindow.topGap
+          width: Math.max(0, parent.width - barWindow.sideGap * 2)
+          height: root.barSize
+
+          readonly property int inset: 20
+          readonly property real flank: Math.max(leftList.width, rightList.width) + inset * 2
+          readonly property bool centered: width >= flank * 2 + centerRow.implicitWidth
+          readonly property color bgBase: hbarWrapper.bgBase
+          readonly property bool isDarkSurface: hbarWrapper.isDarkSurface
+
+          // 1. Understated vertical glass refraction (gentle top crystal sheen -> clear core -> soft lower depth).
           Rectangle {
             anchors.fill: parent
-            anchors.margins: 1
-            radius: Math.max(0, parent.radius - 1)
+            radius: hbarWrapper.pillRadius
+            visible: !root.transparent
+            gradient: Gradient {
+              GradientStop { position: 0.0;  color: Qt.rgba(1, 1, 1, hbar.isDarkSurface ? 0.12 : 0.44) }
+              GradientStop { position: 0.18; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.04 : 0.14) }
+              GradientStop { position: 0.50; color: "transparent" }
+              GradientStop { position: 0.84; color: Qt.rgba(0, 0, 0, hbar.isDarkSurface ? 0.05 : 0.015) }
+              GradientStop { position: 1.0;  color: Qt.rgba(0, 0, 0, hbar.isDarkSurface ? 0.16 : 0.055) }
+            }
+          }
+          // 2. Single unified 1px Fresnel glass rim defining the capsule cleanly without heavy chrome.
+          Rectangle {
+            anchors.fill: parent
+            radius: hbarWrapper.pillRadius
             color: "transparent"
+            visible: !root.transparent
             border.width: 1
-            border.color: Qt.rgba(0.85, 1.0, 0.98, root.barHovered ? 0.18 : 0.10)
-            Behavior on border.color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            border.color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.21) : Qt.rgba(1, 1, 1, 0.74)
           }
-
-          // Top-edge luminous glacier-teal specular bar
+          // 3. Delicate 1px top-crown specular catch-light (quiet industrial glass edge).
           Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: parent.radius * 0.6
-            anchors.rightMargin: parent.radius * 0.6
-            anchors.topMargin: 1
+            x: hbarWrapper.pillRadius
+            y: 1
+            width: Math.max(0, parent.width - hbarWrapper.pillRadius * 2)
             height: 1
+            visible: !root.transparent
             gradient: Gradient {
               orientation: Gradient.Horizontal
-              GradientStop { position: 0.0; color: "transparent" }
-              GradientStop { position: 0.2; color: Qt.rgba(0.82, 0.99, 0.98, 0.62) }
-              GradientStop { position: 0.5; color: Qt.rgba(0.50, 0.82, 0.80, 0.42) }
-              GradientStop { position: 0.8; color: Qt.rgba(0.82, 0.99, 0.98, 0.55) }
-              GradientStop { position: 1.0; color: "transparent" }
+              GradientStop { position: 0.0;  color: "transparent" }
+              GradientStop { position: 0.18; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.70) }
+              GradientStop { position: 0.50; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.84) }
+              GradientStop { position: 0.82; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.70) }
+              GradientStop { position: 1.0;  color: "transparent" }
             }
           }
-
-          // Signature Event-Driven Light Sheen Sweep across capsule on workspace change (0% idle redraw!)
+          // 4. Subtle lower inner glass catch-light.
           Rectangle {
-            id: sheenSweep
-            width: 160
-            height: parent.height * 1.4
-            y: -parent.height * 0.2
-            x: -width
-            opacity: 0.0
+            x: hbarWrapper.pillRadius
+            y: parent.height - 2
+            width: Math.max(0, parent.width - hbarWrapper.pillRadius * 2)
+            height: 1
+            visible: !root.transparent
             gradient: Gradient {
               orientation: Gradient.Horizontal
-              GradientStop { position: 0.0; color: "transparent" }
-              GradientStop { position: 0.5; color: Qt.rgba(0.60, 0.95, 0.92, 0.24) }
-              GradientStop { position: 1.0; color: "transparent" }
+              GradientStop { position: 0.0;  color: "transparent" }
+              GradientStop { position: 0.25; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.11 : 0.10) }
+              GradientStop { position: 0.50; color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, hbar.isDarkSurface ? 0.22 : 0.16) }
+              GradientStop { position: 0.75; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.11 : 0.10) }
+              GradientStop { position: 1.0;  color: "transparent" }
             }
           }
-
-          ParallelAnimation {
-            id: sheenAnim
-            NumberAnimation { target: sheenSweep; property: "x"; from: -160; to: glassCapsule.width + 40; duration: 520; easing.type: Easing.OutCubic }
-            SequentialAnimation {
-              NumberAnimation { target: sheenSweep; property: "opacity"; from: 0.0; to: 1.0; duration: 140 }
-              NumberAnimation { target: sheenSweep; property: "opacity"; from: 1.0; to: 0.0; duration: 380 }
-            }
+          CenterGestureArea { anchors.fill: parent }
+          HoverHandler { onHoveredChanged: root.setCenterSectionHovered(hovered) }
+          LeftModules {
+            id: leftList
+            x: hbar.inset
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: root.barHovered ? 1.0 : 0.93
+            Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
           }
-
-          Connections {
-            target: Hyprland
-            function onFocusedWorkspaceChanged() {
-              sheenAnim.restart()
-            }
-          }
-        }
-
-        CenterGestureArea { anchors.fill: islandRow }
-
-        HoverHandler {
-          onHoveredChanged: root.setCenterSectionHovered(hovered)
-        }
-
-        Row {
-          id: islandRow
-          anchors.centerIn: parent
-          spacing: hbar.groupGap
-
           Item {
-            implicitWidth: leftList.width + hbar.pillPad * 2
-            implicitHeight: root.barSize
-            LeftModules {
-              id: leftList
-              anchors.centerIn: parent
+              x: hbar.centered ? Math.round((hbar.width - width) / 2) : leftList.x + leftList.width + hbar.inset
+              width: Math.max(0, Math.min(centerRow.implicitWidth, rightList.x - x - hbar.inset))
+              height: parent.height
+              readonly property var centerEntries: root.layoutEntries("center")
+              readonly property bool hasAnchor: root.entryIndex(centerEntries, root.centerAnchor) !== -1
+              readonly property var anchorEntry: root.findCenterAnchorEntry()
+              Row {
+                id: centerRow
+                scale: Math.min(1, parent.width / Math.max(1,implicitWidth))
+                anchors.centerIn: parent
+                spacing: Style.space(2)
+                ModuleList {
+                  visible: !parent.parent.hasAnchor
+                  entries: parent.parent.centerEntries
+                  region: "center"
+                  anchors.verticalCenter: parent.verticalCenter
+                }
+                ModuleList {
+                  visible: parent.parent.hasAnchor
+                  entries: root.entriesBefore(parent.parent.centerEntries, root.centerAnchor)
+                  region: "center"
+                  anchors.verticalCenter: parent.verticalCenter
+                }
+                ModuleSlot {
+                  visible: parent.parent.hasAnchor
+                  entry: parent.parent.anchorEntry
+                  region: "center"
+                  anchors.verticalCenter: parent.verticalCenter
+                }
+                ModuleList {
+                  visible: parent.parent.hasAnchor
+                  entries: root.entriesAfter(parent.parent.centerEntries, root.centerAnchor)
+                  region: "center"
+                  anchors.verticalCenter: parent.verticalCenter
+                }
+              }
             }
-          }
-          Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(0.50, 0.82, 0.80, 0.32) }
 
-          Item {
-            implicitWidth: centerRow.implicitWidth + hbar.pillPad * 2 + 8
-            implicitHeight: root.barSize
-            Rectangle {
-              anchors.fill: parent
-              anchors.topMargin: 2
-              anchors.bottomMargin: 2
-              radius: height / 2
-              color: Qt.rgba(0.06, 0.14, 0.17, 0.72)
-              border.width: 1
-              border.color: Qt.rgba(0.50, 0.82, 0.80, 0.30)
-            }
-            readonly property var centerEntries: root.layoutEntries("center")
-            readonly property bool hasAnchor: root.entryIndex(centerEntries, root.centerAnchor) !== -1
-            readonly property var anchorEntry: root.findCenterAnchorEntry()
-            Row {
-              id: centerRow
-              anchors.centerIn: parent
-              spacing: Style.space(2)
-              ModuleList {
-                visible: !parent.parent.hasAnchor
-                entries: parent.parent.centerEntries
-                region: "center"
-                anchors.verticalCenter: parent.verticalCenter
-              }
-              ModuleList {
-                visible: parent.parent.hasAnchor
-                entries: root.entriesBefore(parent.parent.centerEntries, root.centerAnchor)
-                region: "center"
-                anchors.verticalCenter: parent.verticalCenter
-              }
-              ModuleSlot {
-                visible: parent.parent.hasAnchor
-                entry: parent.parent.anchorEntry
-                region: "center"
-                anchors.verticalCenter: parent.verticalCenter
-              }
-              ModuleList {
-                visible: parent.parent.hasAnchor
-                entries: root.entriesAfter(parent.parent.centerEntries, root.centerAnchor)
-                region: "center"
-                anchors.verticalCenter: parent.verticalCenter
-              }
-            }
-          }
-
-Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(0.50, 0.82, 0.80, 0.32) }
-                    Item {
-            implicitWidth: rightList.width + hbar.pillPad * 2
-            implicitHeight: root.barSize
-            RightModules {
-              id: rightList
-              anchors.centerIn: parent
-            }
+          RightModules {
+            id: rightList
+            x: hbar.width - width - hbar.inset
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: root.barHovered ? 1.0 : 0.91
+            Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
           }
         }
       }
@@ -1536,7 +1556,7 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
           anchors.bottomMargin: Style.space(6)
           radius: Math.min(width, height) / 2
           color: root.transparent ? "transparent" : root.background
-          border.color: Qt.rgba(Color.bar.text.r, Color.bar.text.g, Color.bar.text.b, 0.15)
+          border.color: Qt.rgba(Commons.Color.bar.text.r, Commons.Color.bar.text.g, Commons.Color.bar.text.b, 0.15)
           border.width: 1
         }
 
@@ -1622,7 +1642,7 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
       y: targetRect ? Math.round(targetRect.y) : 0
       width: targetRect ? targetRect.width : 0
       height: targetRect ? targetRect.height : 0
-      color: Color.accent
+      color: Commons.Color.accent
       radius: Math.min(width, height) / 2
     }
   }
@@ -1902,7 +1922,7 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
       id: horizontalModuleList
 
       Row {
-        spacing: 0
+        spacing: Style.space(2)
 
         Repeater {
           model: moduleListRoot.entries
@@ -1976,11 +1996,15 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
       if (hint !== undefined && hint !== null && hint > 0) return Math.round(hint)
       return Math.max(Style.space(10), Math.round((root.vertical ? slot.height : slot.width) * 0.55))
     }
-    implicitWidth: activeItem && activeItem.visible ? (root.vertical ? root.barSize : activeItem.implicitWidth) : 0
+    readonly property bool isControlBoundary: !root.vertical && slot.region === "right" && slot.moduleName === "omarchy.agents"
+    readonly property int groupLeadGap: isControlBoundary ? 12 : 0
+    implicitWidth: activeItem && activeItem.visible ? (root.vertical ? root.barSize : activeItem.implicitWidth + groupLeadGap) : 0
     implicitHeight: activeItem && activeItem.visible ? activeItem.implicitHeight : 0
     width: implicitWidth
     height: implicitHeight
     z: modulePointer.dragging ? 100 : 0
+    scale: modulePointer.pressed && !modulePointer.dragging && slot.moduleName !== "adibayu.workspaces" && slot.moduleName !== "menubtn" ? 0.95 : 1.0
+    Behavior on scale { NumberAnimation { duration: 95; easing.type: Easing.OutCubic } }
 
     Component.onCompleted: root.registerModuleSlot(slot)
     Component.onDestruction: {
@@ -1988,7 +2012,58 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
       root.unregisterModuleSlot(slot)
     }
 
+    // Quiet laser-etched glass divider separating right-side ambient telemetry from system controls.
+    Rectangle {
+      visible: slot.isControlBoundary && slot.width > 0
+      x: 5
+      anchors.verticalCenter: parent.verticalCenter
+      width: 1
+      height: 15
+      gradient: Gradient {
+        GradientStop { position: 0.0; color: "transparent" }
+        GradientStop { position: 0.5; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, 0.22) }
+        GradientStop { position: 1.0; color: "transparent" }
+      }
+      Rectangle {
+        x: 1
+        width: 1
+        height: parent.height
+        gradient: Gradient {
+          GradientStop { position: 0.0; color: "transparent" }
+          GradientStop { position: 0.5; color: Qt.rgba(0, 0, 0, 0.30) }
+          GradientStop { position: 1.0; color: "transparent" }
+        }
+      }
+    }
+
     HoverHandler { id: moduleHover }
+    // Restrained top-lit glass pill key capsule on hover / open panel.
+    Rectangle {
+      visible: slot.moduleName !== "adibayu.workspaces" && slot.moduleName !== "menubtn"
+      x: slot.groupLeadGap + 1
+      y: 6
+      width: Math.max(0, parent.width - slot.groupLeadGap - 2)
+      height: Math.max(0, parent.height - 12)
+      radius: height / 2
+      color: slot.panelOpen ? Commons.Color.accent : root.barForeground
+      opacity: slot.panelOpen ? 0.16 : (moduleHover.hovered ? 0.10 : 0)
+      border.width: 1
+      border.color: Qt.rgba(1, 1, 1, slot.panelOpen ? 0.28 : (moduleHover.hovered ? 0.18 : 0))
+      Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    }
+    Rectangle {
+      visible: slot.moduleName !== "adibayu.workspaces" && slot.moduleName !== "menubtn"
+      anchors.bottom: parent.bottom
+      anchors.bottomMargin: 1
+      x: slot.groupLeadGap + Math.round((parent.width - slot.groupLeadGap - width) / 2)
+      width: moduleHover.hovered && !slot.panelOpen ? Math.max(8, Math.min(18, (slot.width - slot.groupLeadGap) - 14)) : 0
+      height: 1.5
+      radius: 1
+      color: Commons.Color.accent
+      opacity: moduleHover.hovered && !slot.panelOpen ? 0.92 : 0
+      Behavior on width { NumberAnimation { duration: 135; easing.type: Easing.OutCubic } }
+      Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    }
 
     BorderSurface {
       visible: slot.dragSource
@@ -2004,8 +2079,12 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
       id: componentLoader
       active: !slot.qmlCustom && !slot.registered
       sourceComponent: slot.commandCustom ? customCommandModuleComponent : emptyModuleComponent
-      anchors.fill: parent
-      opacity: slot.dragSource ? 0.22 : 1.0
+      x: slot.groupLeadGap
+      y: 0
+      width: Math.max(0, parent.width - slot.groupLeadGap)
+      height: parent.height
+      opacity: slot.dragSource ? 0.22 : (slot.commandCustom && !moduleHover.hovered ? 0.80 : 1.0)
+      Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
       onLoaded: {
         slot.injectProps()
         Qt.callLater(slot.injectProps)
@@ -2016,7 +2095,10 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
       id: registryLoader
       active: slot.registered
       sourceComponent: slot.registered ? slot.registryComponent : null
-      anchors.fill: parent
+      x: slot.groupLeadGap
+      y: 0
+      width: Math.max(0, parent.width - slot.groupLeadGap)
+      height: parent.height
       opacity: slot.dragSource ? 0.22 : 1.0
       onLoaded: {
         slot.injectProps()
@@ -2028,7 +2110,10 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
       id: qmlLoader
       active: slot.qmlCustom
       source: slot.qmlCustom ? root.customModuleSource(slot.entry) : ""
-      anchors.fill: parent
+      x: slot.groupLeadGap
+      y: 0
+      width: Math.max(0, parent.width - slot.groupLeadGap)
+      height: parent.height
       opacity: slot.dragSource ? 0.22 : 1.0
       onLoaded: {
         slot.injectProps()
@@ -2042,18 +2127,14 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
       readonly property int inset: Style.space(2)
 
       visible: opacity > 0
-      opacity: slot.panelOpen && !slot.dragSource ? 0.9 : 0
-      color: Color.accent
+      opacity: slot.panelOpen && !slot.dragSource ? 0.95 : 0
+      color: Commons.Color.accent
       radius: Math.min(width, height) / 2
       width: root.vertical ? Style.space(2) : slot.panelIndicatorExtent
       height: root.vertical ? slot.panelIndicatorExtent : Style.space(2)
-      // The mark sits on the module's inner edge — the one facing the
-      // desktop — so it underlines a top bar, overlines a bottom one, and
-      // points inward from a left or right one. It reads as pointing at the
-      // panel that opens on that side.
       x: root.vertical
         ? (root.position === "left" ? parent.width - width - inset : inset)
-        : Math.round((parent.width - width) / 2)
+        : slot.groupLeadGap + Math.round((parent.width - slot.groupLeadGap - width) / 2)
       y: root.vertical
         ? Math.round((parent.height - height) / 2)
         : (root.position === "top" ? parent.height - height - inset : inset)
@@ -2163,7 +2244,7 @@ Rectangle { width: 1; height: 13; anchors.verticalCenter: parent.verticalCenter;
 
     function injectProps() {
       var target = activeItem
-      if (!target) return
+      if (!target || slot.commandCustom) return
       if ("bar" in target) target.bar = firstParty
         ? root : root.pluginBarApiFor(pluginApiId, moduleName, registered)
       if ("moduleName" in target) target.moduleName = moduleName

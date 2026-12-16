@@ -1,26 +1,11 @@
 {
   "bar": {
-    "centerAnchor": "omarchy.clock",
+    "centerAnchor": "adibayu.workspaces",
     "id": "adibayu.bar",
     "layout": {
       "center": [
         {
-          "id": "omarchy.indicators"
-        },
-        {
-          "format": "dddd HH:mm",
-          "formatAlt": "d MMMM 'W'ww yyyy",
-          "id": "omarchy.clock",
-          "verticalFormat": "HH\n—\nmm"
-        },
-        {
-          "id": "omarchy.keyboard-layout"
-        },
-        {
-          "id": "omarchy.weather"
-        },
-        {
-          "id": "omarchy.system-update"
+          "id": "adibayu.workspaces"
         }
       ],
       "left": [
@@ -29,20 +14,35 @@
           "type": "qml"
         },
         {
-          "id": "omarchy.media"
+          "format": "HH:mm   ddd d MMM",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "omarchy.clock",
+          "verticalFormat": "HH\n\u2014\nmm"
         },
         {
-          "id": "adibayu.workspaces"
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "omarchy.media"
         }
       ],
       "right": [
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.system-update"
+        },
+        {
+          "id": "omarchy.weather"
+        },
         {
           "id": "omarchy.tray"
         },
         {
           "exec": "~/.config/omarchy/bar/scripts/netspeed.sh",
           "id": "netspeed",
-          "interval": 2,
+          "interval": 4,
           "tooltip": "Network speed",
           "type": "command"
         },
