@@ -36,7 +36,16 @@ alias themes='cd ~/.config/omarchy/themes'
 
 # Tools
 alias d='docker'
-alias r='rails'
+function r
+    if test -x ./bin/rails
+        ./bin/rails $argv
+    else if command -q rails
+        command rails $argv
+    else
+        echo 'r: no project or PATH Rails executable' >&2
+        return 127
+    end
+end
 
 function n --description 'Open Neovim in cwd or target path'
     if test (count $argv) -eq 0
@@ -52,20 +61,40 @@ alias gcm='git commit -m'
 alias gcam='git commit -a -m'
 alias gcad='git commit -a --amend'
 
-# Docker / Node / Laravel (safe empty-list guards)
+# Snapshot the targets before confirmation. Never treat a Docker error as an empty list.
+function __blade_docker
+    command -q docker; or return 127
+    set -l ids
+    switch $argv[1]
+        case stop
+            set ids (command docker ps -q); or return 1
+        case rm
+            set ids (command docker ps -aq); or return 1
+        case rmi
+            set ids (command docker images -q); or return 1
+        case '*'
+            return 2
+    end
+    if string match -qrv '^[a-f0-9]+$' -- $ids
+        echo "docker: invalid target ID" >&2
+        return 1
+    end
+    set ids (printf "%s\n" $ids | sort -u | string match -r '.+')
+    if not set -q ids[1]
+        echo "docker $argv[1]: no targets"
+        return 0
+    end
+    printf 'docker %s will affect %d targets\n' $argv[1] (count $ids)
+    printf '  %s\n' $ids
+    isatty stdin; or return 1
+    read -l -P 'Type YES to continue: ' answer; or return 1
+    test "$answer" = YES; or return 1
+    command docker $argv[1] $ids
+end
 alias dps='docker ps'
-function dstop --description 'Stop all running Docker containers'
-    set -l ids (docker ps -q)
-    test (count $ids) -gt 0; and docker stop $ids; or echo "dstop: no running containers"
-end
-function drm --description 'Remove all Docker containers'
-    set -l ids (docker ps -aq)
-    test (count $ids) -gt 0; and docker rm $ids; or echo "drm: no containers to remove"
-end
-function drmi --description 'Remove all Docker images'
-    set -l ids (docker images -q)
-    test (count $ids) -gt 0; and docker rmi $ids; or echo "drmi: no images to remove"
-end
+alias dstop='__blade_docker stop'
+alias drm='__blade_docker rm'
+alias drmi='__blade_docker rmi'
 
 alias artisan='php artisan'
 alias nrd='npm run dev'
@@ -83,18 +112,23 @@ alias ser='php artisan ser'
 alias start='npm run dev'
 alias migrate-fresh-seed='php artisan migrate:fresh --seed'
 
-# Fixed `please`: re-run the most recent command with sudo (Fish $history[1] is newest-first)
-function please --description 'Re-run the last command with sudo'
-    set -l last_cmd $history[1]
-    if test -z "$last_cmd"; or string match -qr '^please(\s|$)' -- "$last_cmd"
-        echo "please: no runnable previous command" >&2
+# Only replay a single literal command. Show the argv before escalating.
+function please --description 'Confirm a simple previous command before running it as administrator'
+    set -l line $history[1]
+    if test -z "$line"; or string match -qr '[;&|<>$()*?{}\[\]\x60#\r\n]' -- "$line"
+        echo 'please: enter complex commands manually' >&2
         return 1
     end
-    if string match -qr '^sudo\s' -- "$last_cmd"
-        eval $last_cmd
-    else
-        eval sudo $last_cmd
+    printf '%s\n' "$line" | read --tokenize --array args; or return 1
+    if test "$args[1]" = sudo
+        set -e args[1]
     end
+    set -q args[1]; and test "$args[1]" != please; and command -q -- "$args[1]"; or return 1
+    isatty stdin; or return 1
+    printf 'Run as administrator: %s\n' (string join ' ' (string escape -- $args))
+    read -l -P 'Type YES to continue: ' answer; or return 1
+    test "$answer" = YES; or return 1
+    command sudo -- $args
 end
 
 alias reload.fish='source ~/.config/fish/config.fish'
@@ -123,17 +157,26 @@ end
 
 # Hyprland & power profile
 alias checkclass='hyprctl clients'
-alias matugen='cd $HOME/dotfiles/hypr/.config/hypr/scripts/ && ./set-theme.sh'
+function matugen
+    if command -q matugen
+        command matugen $argv
+    else
+        echo 'Matugen is unavailable. Use the Omarchy theme menu (Super+Ctrl+Shift+Space).' >&2
+        return 127
+    end
+end
 alias save='powerprofilesctl set power-saver'
 alias balance='powerprofilesctl set balanced'
 alias perf='powerprofilesctl set performance'
 alias getmode='powerprofilesctl get'
 
-# GTK inspection
-alias gtk-theme="grep -E 'gtk-theme-name' ~/.config/gtk-3.0/settings.ini ~/.config/gtk-4.0/settings.ini | awk -F'=' '{print \$2}'"
-alias getgtktheme='gsettings get org.gnome.desktop.interface gtk-theme'
-alias icon-theme="grep -E 'gtk-icon-theme-name' ~/.config/gtk-3.0/settings.ini ~/.config/gtk-4.0/settings.ini | awk -F'=' '{print \$2}'"
-alias gtk-colorscheme="grep -E 'gtk-application-prefer-dark-theme' ~/.config/gtk-3.0/settings.ini ~/.config/gtk-4.0/settings.ini | awk -F'=' '{print \$2}'"
+# GTK preferences are stored in GSettings on this desktop.
+if command -q gsettings
+    alias gtk-theme='gsettings get org.gnome.desktop.interface gtk-theme'
+    alias getgtktheme='gtk-theme'
+    alias icon-theme='gsettings get org.gnome.desktop.interface icon-theme'
+    alias gtk-colorscheme='gsettings get org.gnome.desktop.interface color-scheme'
+end
 
 # Arch helpers
 alias pac-version='pacman -V'

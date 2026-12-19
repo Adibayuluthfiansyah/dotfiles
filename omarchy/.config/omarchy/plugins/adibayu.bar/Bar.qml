@@ -48,7 +48,7 @@ Item {
     position: "top",
     transparent: false,
     centerAnchor: "omarchy.clock",
-    layout: { left: [], center: [], right: [] }
+    layout: { left: [], centerBegin: [], center: [], centerEnd: [], right: [], tray: [] }
   })
   property var layoutConfig: fallbackBarConfig.layout
   property string centerAnchor: ""
@@ -145,8 +145,8 @@ Item {
     api.barSize = Qt.binding(function() { return root.barSize })
     api.transparent = Qt.binding(function() { return root.transparent })
     api.foregroundAnimationEnabled = Qt.binding(function() { return root.foregroundAnimationEnabled })
-    api.centerSectionRevealHeld = Qt.binding(function() { return root.centerSectionRevealHeld })
-    api._centerHoverRevealSuppressed = Qt.binding(function() { return root.centerHoverRevealSuppressed })
+    api.barHidden = Qt.binding(function() { return root.barHidden })
+    api.sessionLocked = Qt.binding(function() { return !!(root.shell && root.shell.sessionLocked) })
     root.syncPluginBarApiObjects(api)
   }
 
@@ -275,10 +275,7 @@ Item {
         return String(requestedId || "") === String(moduleName || "")
           ? root.moduleWidgets(moduleName) : []
       },
-      _run: function(command) { root.run(command) },
-      _setCenterHoverRevealSuppressed: function(value) {
-        root.centerHoverRevealSuppressed = !!value
-      }
+      _run: function(command) { root.run(command) }
     })
     if (!api) return null
     root.bindPluginBarApi(api)
@@ -577,7 +574,10 @@ Item {
     var normalized = Util.normalizeLayout(Util.isPlainObject(layout) ? layout : fallbackBarConfig.layout)
     return {
       left:   pinTrayToInner(normalized.left,   "left"),
+      centerBegin: normalized.centerBegin || [],
       center: pinTrayToInner(normalized.center, "center"),
+      centerEnd: normalized.centerEnd || [],
+      tray: normalized.tray || [],
       right:  pinTrayToInner(normalized.right,  "right")
     }
   }
@@ -602,7 +602,12 @@ Item {
     // every monitor. When a shell.json write only changed inline widget
     // settings, patch the live layout and running widgets in place instead.
     var next = normalizeLayout(config.layout)
-    var delta = BarModel.inlineSettingsDelta(layoutConfig, next)
+    // The custom capsule renders all three center sections as one row.
+    // Rebuild for split layouts and tray changes to keep slot indices correct.
+    var split = layoutConfig.centerBegin.length || layoutConfig.centerEnd.length ||
+                next.centerBegin.length || next.centerEnd.length ||
+                JSON.stringify(layoutConfig.tray) !== JSON.stringify(next.tray)
+    var delta = split ? null : BarModel.inlineSettingsDelta(layoutConfig, next)
     if (delta) {
       applySettingsDelta(delta)
       return
@@ -629,6 +634,8 @@ Item {
 
   function layoutEntries(region) {
     var serial = barConfigSerial
+    if (region === "center" && layoutConfig)
+      return (layoutConfig.centerBegin || []).concat(layoutConfig.center || [], layoutConfig.centerEnd || [])
     var entries = layoutConfig ? layoutConfig[region] : null
     return Array.isArray(entries) ? entries : []
   }
@@ -1265,14 +1272,9 @@ Item {
     readonly property int topGap: root.vertical ? 0 : 8
     readonly property int sideGap: root.vertical ? 0 : 40
     readonly property int shadowApron: root.vertical ? 0 : 16
-    visible: !remapGuard.remapping
+    visible: true
     exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: root.barHidden ? 0 : topGap + root.barSize
-
-    ScreenMoveRemap {
-      id: remapGuard
-      window: barWindow
-    }
 
     margins {
       top: root.barHidden && root.position === "top" ? -(topGap + root.barSize + shadowApron) : 0
@@ -1320,7 +1322,6 @@ Item {
       implicitHeight: Math.ceil(tooltipBubble.implicitHeight)
 
       anchor {
-        id: tooltipAnchor
         window: barWindow
         adjustment: PopupAdjustment.Slide
         edges: Edges.Top | Edges.Left
@@ -1348,8 +1349,8 @@ Item {
           }
 
           var point = barWindow.contentItem.mapFromItem(target, localX, localY)
-          tooltipAnchor.rect.x = Math.round(point.x)
-          tooltipAnchor.rect.y = Math.round(point.y)
+          tooltipWindow.anchor.rect.x = Math.round(point.x)
+          tooltipWindow.anchor.rect.y = Math.round(point.y)
         }
       }
 

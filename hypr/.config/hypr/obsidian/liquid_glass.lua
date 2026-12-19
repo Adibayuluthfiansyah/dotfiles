@@ -261,7 +261,6 @@ function M.apply(profile_name)
       force_split = 2,
       smart_split = false,
       smart_resizing = true,
-      special_scale_factor = 0.95,
     },
 
     master = {

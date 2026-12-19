@@ -1,0 +1,55 @@
+{
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": "  ",
+    "percent": {
+      "type": 1
+    }
+  },
+  "modules": [
+    {
+      "type": "custom",
+      "format": "\u001b[1;@ink@mM O R N 1 N G S T 4 R\u001b[0m        \u001b[0m               \u001b[0;@orbit4@m;\u001b[0;@orbit6@mii\u001b[0;@orbit4@m:\u001b[0m              \u001b[0m"
+    },
+    {
+      "type": "custom",
+      "format": "                             \u001b[0m        \u001b[0;@orbit35@m|\u001b[0m   \u001b[0;@orbit6@mi\u001b[0;@orbit14@mX\u001b[0;1;@orbit18@m8\u001b[0;1;@orbit19@mM\u001b[0;1;@orbit18@m8\u001b[0;1;@orbit17@m8\u001b[0;1;@orbit16@mO\u001b[0;@orbit12@mx\u001b[0;@orbit8@mi\u001b[0;@orbit3@m:\u001b[0m           \u001b[0m"
+    },
+    {
+      "type": "os",
+      "key": "\u001b[@label@mSystem  \u001b[0m",
+      "format": "\u001b[@fg@m{name<22}\u001b[0m\u001b[0m    \u001b[0;@orbit35@m-\u001b[0;1;@orbit47@m*\u001b[0;@orbit35@m-\u001b[0m \u001b[0;@orbit3@m:\u001b[0;1;@orbit22@mW\u001b[0;1;@orbit23@mWW\u001b[0;1;@orbit19@mM\u001b[0;1;@orbit16@mO\u001b[0;@orbit15@mX\u001b[0;@orbit13@mX\u001b[0;@orbit11@mo\u001b[0;@orbit9@mo\u001b[0;@orbit8@mi\u001b[0;@orbit36@m:\u001b[0;@orbit37@m:+\u001b[0;@orbit38@m++++\u001b[0;@orbit37@m+\u001b[0;@orbit36@m:\u001b[0;@orbit33@m-\u001b[0m \u001b[0m"
+    },
+    {
+      "type": "kernel",
+      "key": "\u001b[@label@mKernel  \u001b[0m",
+      "format": "\u001b[@fg@m{2<22}\u001b[0m\u001b[0m     \u001b[0;@orbit35@m|\u001b[0m \u001b[0;@orbit2@m:\u001b[0;1;@orbit18@m8\u001b[0;1;@orbit22@mW\u001b[0;1;@orbit23@mWW\u001b[0;1;@orbit17@m8\u001b[0;@orbit14@mX\u001b[0;@orbit13@mx\u001b[0;@orbit11@mo\u001b[0;@orbit8@mi\u001b[0;@orbit6@mi\u001b[0;@orbit5@m;\u001b[0;@orbit33@m-\u001b[0;@orbit31@m.\u001b[0;@orbit33@m:\u001b[0;@orbit26@m.\u001b[0;@orbit31@m.\u001b[0;@orbit39@m+\u001b[0;1;@orbit41@m+\u001b[0;1;@orbit44@mX\u001b[0;1;@orbit43@mx\u001b[0;@orbit38@m+\u001b[0m \u001b[0m"
+    },
+    {
+      "type": "wm",
+      "key": "\u001b[@label@mDesktop \u001b[0m",
+      "format": "\u001b[@fg@m{2<22}\u001b[0m\u001b[0m   \u001b[0;@orbit27@m:\u001b[0;@orbit33@m.\u001b[0;@orbit37@m:+\u001b[0;1;@orbit41@m+\u001b[0;1;@orbit20@mM\u001b[0;1;@orbit18@m88\u001b[0;1;@orbit17@m8\u001b[0;@orbit13@mX\u001b[0;@orbit12@mx\u001b[0;@orbit10@mo\u001b[0;@orbit9@mo\u001b[0;@orbit5@m;\u001b[0;@orbit4@m;\u001b[0;@orbit5@m;\u001b[0;@orbit7@mi\u001b[0;@orbit34@m-\u001b[0;@orbit35@m::\u001b[0;1;@orbit40@m+\u001b[0;1;@orbit44@mX\u001b[0;1;@orbit43@mx\u001b[0;@orbit36@m-\u001b[0;@orbit7@m.\u001b[0m  \u001b[0m"
+    },
+    {
+      "type": "shell",
+      "key": "\u001b[@label@mShell   \u001b[0m",
+      "format": "\u001b[@fg@m{1<5}{4<17}\u001b[0m\u001b[0;1;@orbit41@m+\u001b[0;1;@orbit42@m+\u001b[0;1;@orbit43@mx\u001b[0;1;@orbit42@m+\u001b[0;@orbit33@m:\u001b[0;@orbit36@m:\u001b[0;@orbit35@m:\u001b[0;@orbit33@m.\u001b[0;1;@orbit40@m+\u001b[0;@orbit37@m+++\u001b[0;@orbit38@m+\u001b[0;@orbit39@m+\u001b[0;1;@orbit40@m++\u001b[0;1;@orbit41@m++\u001b[0;1;@orbit40@m+\u001b[0;@orbit37@m-\u001b[0;@orbit3@m:\u001b[0m         \u001b[0m"
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[@edge@m\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u001b[0m \u001b[0m   \u001b[0;@orbit39@m+\u001b[0;1;@orbit43@mx\u001b[0;1;@orbit47@mXXX\u001b[0;1;@orbit44@mX\u001b[0;1;@orbit43@mx\u001b[0;1;@orbit42@m+\u001b[0;1;@orbit41@m+\u001b[0;1;@orbit42@m+\u001b[0;1;@orbit40@m+\u001b[0;@orbit39@m+\u001b[0;@orbit37@m-\u001b[0;@orbit36@m-\u001b[0;@orbit10@m-\u001b[0;@orbit6@mi\u001b[0;@orbit7@mii\u001b[0;@orbit9@mo\u001b[0m\u001b[0m"
+    },
+    {
+      "type": "memory",
+      "key": "\u001b[@label@mMemory  \u001b[0m",
+      "format": "\u001b[@fg@m{used>8} / {total<11} \u001b[1;@accent@m{percentage>4}\u001b[0m    \u001b[0;@orbit2@m.\u001b[0;@orbit5@m;\u001b[0;@orbit6@mi\u001b[0;@orbit7@mii\u001b[0;@orbit8@miii\u001b[0;@orbit7@mi\u001b[0;@orbit3@m:\u001b[0m           \u001b[0m"
+    },
+    {
+      "type": "uptime",
+      "key": "\u001b[@label@mUptime  \u001b[0m",
+      "format": "\u001b[@fg@m{formatted<22}\u001b[0m\u001b[0m            \u001b[0;@orbit2@m.\u001b[0;@orbit3@m::\u001b[0;@orbit2@m.\u001b[0m              \u001b[0m"
+    }
+  ]
+}

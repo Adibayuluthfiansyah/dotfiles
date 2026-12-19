@@ -16,6 +16,9 @@ hl.bind("SUPER + W", hl.dsp.exec_cmd("omarchy-shell shell toggle omarchy.network
 -- Bluetooth panel (was blueberry, never installed) — keep user's key
 hl.bind("SUPER + Z", hl.dsp.exec_cmd("omarchy-shell shell toggle omarchy.bluetooth"), { description = "Bluetooth" })
 
+-- Super+Ctrl+V belongs to the video scratchpad.
+o.bind("SUPER + ALT + V", "Clipboard manager", { panel = "omarchy.clipboard" })
+
 -- Apple Display brightness: no Apple display on this machine (IdeaPad);
 -- omarchy-brightness-display-apple exists but its CLI is unverified.
 -- Kept for reference, re-enable only with an Apple display attached:

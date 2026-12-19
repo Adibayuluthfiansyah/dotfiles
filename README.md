@@ -1,126 +1,89 @@
-# MORN1NGST4R
+# MORN1NGST4R · Obsidian Blade
 
-> *My dotfiles. They work on my machine. Good luck on yours.*
+A personal Arch Linux desktop built on Omarchy, Hyprland Lua and Quickshell.
 
-![MORN1NGST4R desktop with floating Liquid Glass bar, Hyprland, and terminal stack](assets/demo/desktop.png)
+![Obsidian Blade desktop with a floating glass bar](assets/demo/desktop.png)
 
-Arch Linux desktop configuration layered on [Omarchy](https://omarchy.org/), [Hyprland](https://hypr.land/), and [Quickshell](https://quickshell.outfoxxed.me/), deployed selectively with [GNU Stow](https://www.gnu.org/software/stow/). Everything adapts to the active Omarchy theme automatically (dark or light) without hardcoding a single palette.
+[Restore guide](docs/restore.md) · [Keyboard shortcuts](docs/keys.md) · [Appearance and dependencies](docs/desktop.md)
 
----
+## Desktop preview
 
-### Floating Liquid Glass Bar & Solar Workspaces
-
-![Floating Liquid Glass bar gliding across workspaces](assets/demo/bar.gif)
-
-### Terminal Stack
-
-![Fastfetch ASCII relief, adaptive Fish prompt, Kitty, and Tmux](assets/demo/terminal.png)
-
-### Developer Toolkit
-
-![Developer toolkit: eza tree, fzf with bat preview, and floating Lazygit popup](assets/demo/toolkit.gif)
-
----
-
-## What Omarchy Owns vs. What This Repo Adds
-
-**Omarchy** handles the base desktop: Hyprland bootstrap and default bindings, the `omarchy-shell` host, theme switching (`omarchy theme set`), launcher, notifications, OSD, lock screen, and standard bar widgets (`clock`, `indicators`, `media`, `weather`, `tray`, `agents`, `bluetooth`, `network`, `audio`, `monitor`, `power`).
-
-**MORN1NGST4R** layers custom visual and terminal pieces on top without touching `/usr/share/omarchy/`:
-
-- **Floating Liquid Glass Bar (`omarchy/`):** A detached rounded capsule bar with native Hyprland backdrop blur, Fresnel rim lighting, subtle top-crown specular highlights, etched group dividers, a custom `MORN1NGST4R` brand mark, and a pure-Bash network speed probe.
-- **Solar Workspace Indicator (`adibayu.workspaces`):** An engraved horizon and dry-brush cliffs set inside a recessed glass well. A ringed metallic orb glides between workspaces on an interruptible curve with depth-staggered water reflections.
-- **Adaptive Multi-Theme Pipeline (`omarchy/`, `hypr/`):** Bar glass tint, Hyprland window borders, Kitty cursor trails, and Fish prompt/syntax colors all recalculate from the active Omarchy theme on reload or theme switch.
-- **Hyprland (`hypr/`):** Modular Lua configuration with three visual profiles (`cinematic` by default, plus `balanced` and `lightweight`) requiring zero third-party Hyprland plugins.
-- **Fastfetch (`fastfetch/`):** Pure-ASCII relief artwork paired with live system telemetry. Fish automatically selects from five responsive layouts (`wide`, `standard`, `narrow`, `ansi`, `minimal`) based on terminal width and environment.
-- **Fish (`fish/`):** Native Git-aware prompt with live theme-palette syncing, compact single-line fallback for narrow panes, transient history prompts (`❯ `), and `mise` / `zoxide` / `fzf` integration.
-- **Kitty (`kitty/`):** Portable `motion.conf` defining smooth cursor blink and trail physics (`Fluid 02` default), with an on-demand `kitty-motion [fluid|subtle|blade|off]` launcher.
-- **Tmux (`tmux/`):** Top-centered status bar with no TPM, direct `vim-tmux-navigator` integration, native Wayland/OSC 52 clipboard, an FZF/Zoxide session switcher (`Prefix + s`), and a floating Lazygit popup (`Prefix + g`).
-- **CLI Toolkit (`bat/`, `lazygit/`, `fish/`):** `fzf` backed by `fd` and guarded `bat` previews, `eza` directory trees, `fsearch` (`rg` → `fzf` → Neovim), colored `MANPAGER`, and low-overhead `lazygit`.
+| Floating bar and Solar workspace indicator | Fish, Kitty and Tmux |
+| --- | --- |
+| ![Bar transitions](assets/demo/bar.gif) | ![Terminal with adaptive Fastfetch](assets/demo/terminal.png) |
 
 <details>
-<summary><strong>Under the hood: implementation &amp; performance details</strong></summary>
+<summary>Developer toolkit preview</summary>
 
-- **Zero idle animation loops:** Quickshell `Canvas` plates (`IndexStrip.qml`) repaint only on resize or palette change; workspace travel (`195ms` `BezierSpline`) moves cached textures declaratively with `QtQuick.Effects.MultiEffect` shadows and no per-frame JavaScript.
-- **Bar geometry & compositing:** `Bar.qml` floats `8px` from the top edge and `40px` from the sides (`42px` capsule, `radius: 21`, `exclusiveZone: 50`) paired with Hyprland's `omarchy-bar` blur layer rule (`ignore_alpha = 0.20`).
-- **Hyprland Lua hygiene:** Modules live under the `hypr.` namespace (`hypr.obsidian.liquid_glass`, `hypr.obsidian.rules`) so `hyprctl reload` clears Lua's cache cleanly. The default `cinematic` profile uses event-driven `borderangle_style = "once"`, `blur passes = 2`, `gaps 8/13`, and `rounding 13`. `hyprglass.lua` stays inert unless loaded manually.
-- **Theme-switch contrast pipeline:** `liquid_glass.lua` reads `~/.local/state/omarchy/current/theme/colors.toml` once per reload. `omarchy/.config/omarchy/hooks/theme-set.d/55-fish-palette` runs on theme switch, checks WCAG contrast against the terminal background, and atomically writes `~/.local/state/omarchy/current/theme/m1-prompt.colors`. `omarchy/.config/omarchy/themed/kitty.conf.tpl` binds Kitty's cursor and `cursor_trail_color` to the theme accent.
-- **Low-fork shell & multiplexer:** `fish_prompt.fish` runs a single read-only `git --no-optional-locks status --porcelain=v1 --branch` call and switches to single-line mode below `68` columns; Tmux spawns zero external scripts from its status bar; `netspeed.sh` reads `/proc/net/route` and `/sys/class/net` in pure Bash on a 4-second interval.
-- **Responsive Fastfetch breakpoints:** `config-wide.jsonc` (`>= 130` cols), `config.jsonc` (`90–129`), `config-narrow.jsonc` (`63–89`), `config-minimal.jsonc` (`48–62`), and `config-ansi.jsonc` (Tmux/SSH/non-Kitty).
-- **Kitty motion profile (`Fluid 02`):** Block cursor, hollow unfocused, `0.68` cubic-bezier blink stopping after 9s, `cursor_trail 1`, `decay 0.16 0.54`, `threshold 0`.
+![File picker, previews and Lazygit](assets/demo/toolkit.gif)
 
 </details>
 
-## Repository Layout
+These captures predate the December 2026 Omarchy upgrade. Widget placement and details may differ from the current checkout.
 
-```text
-dotfiles/
-├── assets/demo/  # Live desktop, bar motion, terminal, and toolkit captures
-├── bat/          # Bat syntax and colored man-page config
-├── fastfetch/    # Responsive ASCII Fastfetch configs (wide, standard, narrow, ansi, minimal)
-├── fish/         # Fish 4.x config, native prompt, syntax colors, aliases, and CLI helpers
-├── hypr/         # Hyprland 0.56+ modular Lua config (hypr.obsidian.*, bindings, input, rules)
-├── kitty/        # Portable Kitty motion.conf (included from local kitty.conf)
-├── lazygit/      # Lazygit config (autoFetch: false, Nerd Font v3)
-├── omarchy/      # Quickshell bar (adibayu.bar, adibayu.workspaces), shell.json, theme hook, Kitty template
-├── tmux/         # Modular Tmux config (conf/ + FZF/Zoxide session switcher)
-└── waybar/       # Retired Waybar archive kept for reference only
-```
+## About
 
-Neovim lives in its own repository: [Adibayuluthfiansyah/nvim-config](https://github.com/Adibayuluthfiansyah/nvim-config).
+I use global workspaces and named scratchpads to keep applications within reach. The center of the bar shows the active workspace. A cinematic Hyprland profile draws its borders and shadows from Olympus, and a small set of templates carries the palette into the terminal.
 
-## Dependencies
+Omarchy supplies session startup, desktop services, the application launcher, notifications, capture tools and theme rendering. Obsidian Blade adds the glass capsule, Solar indicator, gestures, window rules and shortcuts. The personal layers load after the vendor defaults.
 
-- **Required:** `stow`, `hyprland` (`>= 0.56` for native Lua config), `quickshell` (Omarchy 4.0+ with Qt 6 `QtQuick.Effects`), `fish` (`>= 4.0` for transient prompts), `tmux` (`>= 3.4`; tested on `3.8`), `fastfetch` (`>= 2.0`; tested on `2.70`), `kitty` (`>= 0.40` for `cursor_trail_color`), `python3` (`>= 3.8`, used by `55-fish-palette`), `Inter Display`, and a Nerd Font (`CaskaydiaMono Nerd Font` or `FiraCode Nerd Font`).
-- **Recommended:** `fzf` (`>= 0.48`), `zoxide`, `mise`, `eza`, `bat`, `fd`, `ripgrep`, `lazygit`, `wl-clipboard` (`wl-copy`).
-- **Optional:** `yazi`, `docker`, `waydroid`, `neovim`.
+## Tested environment
+
+| Component | Local baseline |
+| --- | --- |
+| Desktop | Omarchy 4.6.1-1 · Hyprland 0.57.2-12.1 · Omarchy Shell |
+| Display | 1920×1080 at 165 Hz · scale 1.2 · hybrid graphics |
+| Theme | Olympus · cinematic · optional Hyprglass 1.3.0 |
+| Terminal | Kitty 0.51.1 · Alacritty 0.17.0 · Fish 4.9.3 · Tmux 3.8 |
+| Editor | [Neovim Event Horizon V4](https://github.com/Adibayuluthfiansyah/nvim-config), maintained independently |
+
+This is a record of the source machine. Deployment and recovery were simulated in temporary homes. A fresh installation and interactive validation on different hardware remain separate tests.
+
+## Repository layout
+
+| Path | Ownership |
+| --- | --- |
+| `hypr/` | Lua entry point, Obsidian modules, input, window rules and helpers |
+| `omarchy/` | Personal bar and workspace plugins, shell layout, Kitty template and Fish palette hook |
+| `fish/` · `kitty/` · `tmux/` | Native prompt, cursor motion, keymaps and session picker |
+| `fastfetch/` · `tmux/.config/tmux/conf/theme.conf` | Six tracked outputs managed by Sunset |
+| `bat/` · `lazygit/` | CLI preferences |
+| `templates/` | Reviewable local settings for Kitty, Alacritty, XDG and theme hooks |
+| `tools/sunset/` | Generator and artwork templates, with a private manifest created at restore time |
+| `tests/` | Offline workspace and binding checks |
+| `archive/` · `waybar/` | Historical Hyprlang configuration, Aether link inventory and retired Waybar package |
 
 ## Installation
 
-Back up existing files under `~/.config/` first. Skip `stow --adopt` unless you want local files overwriting the repo.
+Read the [restore guide](docs/restore.md) before linking anything. Back up both your existing files and the targets of any symlinks. From the checkout, preview only the packages you intend to use.
 
 ```bash
-git clone https://github.com/Adibayuluthfiansyah/dotfiles.git ~/dotfiles
-cd ~/dotfiles
-
-# 1. Dry-run for conflicts
-stow -n -v -t ~ hypr omarchy fish tmux fastfetch kitty bat lazygit
-
-# 2. Link selected packages
-stow -v -t ~ hypr omarchy fish tmux fastfetch kitty bat lazygit
-
-# 3. Reload Hyprland and Omarchy shell
-hyprctl reload && hyprctl configerrors
-omarchy restart shell
+stow --no-folding --simulate --verbose --target="$HOME" hypr omarchy fish tmux fastfetch kitty bat lazygit
 ```
 
-### Post-Stow Setup
+Resolve every conflict first. Linking a package changes live desktop configuration. Treat `templates/`, `tools/`, `archive/` and `waybar/` separately. The native plugin, Olympus, Neovim and personal account settings live outside this repository.
 
-- **Kitty motion:** `kitty/` only links `~/.config/kitty/motion.conf` so your own font, opacity, and theme lines stay local. Add `include motion.conf` to `~/.config/kitty/kitty.conf`.
-- **Tmux navigation (no TPM):** Clone `vim-tmux-navigator` once:
-  ```bash
-  mkdir -p ~/.config/tmux/plugins
-  git clone https://github.com/christoomey/vim-tmux-navigator ~/.config/tmux/plugins/vim-tmux-navigator
-  ```
-- **Theme hook:** Stowing `omarchy` links `55-fish-palette` (`0755`) into `~/.config/omarchy/hooks/theme-set.d/`. Omarchy's `omarchy-hook` runner invokes every script in `theme-set.d/` via `bash` on theme switches. Run `omarchy theme set <theme>` once (or execute `~/.config/omarchy/hooks/theme-set.d/55-fish-palette` directly) to generate `m1-prompt.colors` for Fish.
+## Everyday controls
 
-## Keybindings & Daily Commands
+| Shortcut | Action |
+| --- | --- |
+| Super + Return / Super + Shift + Return | Kitty / Alacritty in the current directory |
+| Super + E / N / B | Folio / Neovim / Chromium through the browser dispatcher |
+| Super + W / Z | Network / Bluetooth |
+| Super + X | Edit the active window with the arrow keys |
+| Super + Alt + V | Clipboard history |
+| Super + 1…0 | Focus global workspace 1–10 |
+| Super + Ctrl + 1…0 | Move the regular workspace's windows to 1–10 |
+| Ctrl + Space, then s | Tmux session and project picker |
 
-- **Fish:** `Ctrl+R` (FZF history, `Ctrl+Y` copy), `Ctrl+T` (file picker with `bat` preview), `Alt+C` (directory jump with `eza` preview), `p` (project & Tmux picker), `fsearch [query]` (`rg` + `fzf` + `bat` to Neovim), `z` / `zi` (Zoxide), `please` (`sudo` last command), `about` (responsive Fastfetch), `kitty-motion [fluid|subtle|blade|off]`.
-- **Tmux (`Prefix = Ctrl+Space`, fallback `Ctrl+b`):** `Prefix + s` (session/project switcher), `Prefix + g` (Lazygit popup), `Prefix + f` (shell popup), `Prefix + h` / `Prefix + v` (split down / right), `Ctrl + h/j/k/l` (Neovim/Tmux pane navigation), `Prefix + [` → `v` → `y` (Vi copy to `wl-copy` + OSC 52), `Prefix + z` (pane zoom), `Prefix + q` (reload config).
-- **Local overrides:** Put machine-specific env vars or helpers in `~/.config/fish/local.fish` (sourced automatically if present, gitignored).
+The [full key map](docs/keys.md) includes all personal bindings, scratchpads, gestures and inherited media controls. See the [desktop guide](docs/desktop.md) for the theme pipeline, hardware settings and application defaults.
 
-## Customization & Rollback
+## Maintenance and privacy
 
-- **Hyprland profiles:** Switch `"cinematic"` to `"balanced"` or `"lightweight"` in `hypr/.config/hypr/hyprland.lua`, then run `hyprctl reload && hyprctl configerrors`.
-- **Cursor motion:** Neovim's cursor animation stays enabled by default. To keep a single cursor engine in one session, run `kitty-motion off` or `NVIM_REDUCED_MOTION=1 nvim`.
-- **Unlink packages:**
-  ```bash
-  stow -D -v -d ~/dotfiles -t ~ hypr omarchy fish tmux fastfetch kitty bat lazygit
-  ```
+Review the working tree before and after upgrades or theme changes. Stow links allow personal tools and Omarchy migrations to update tracked files directly. Keep authentication, clipboard history, shell state, private wrappers and generated account dispatchers outside Git. Review screenshots and commit history before sharing a fork.
 
-## Credits & License
+## Credits and license
 
 Built on [GNU Stow](https://www.gnu.org/software/stow/), [Omarchy](https://omarchy.org/), [Hyprland](https://hypr.land/), [Quickshell](https://quickshell.outfoxxed.me/), [Fish](https://fishshell.com/), [Tmux](https://github.com/tmux/tmux), [Fastfetch](https://github.com/fastfetch-cli/fastfetch), [Kitty](https://sw.kovidgoyal.net/kitty/), and [vim-tmux-navigator](https://github.com/christoomey/vim-tmux-navigator).
 
-No separate license file is currently declared; shared as-is for reference.
+The bar is derived from Omarchy's bar. [Olympus](https://github.com/Jxanpi/omarchy-olympus-theme) and [Hyprglass](https://github.com/hyprnux/hyprglass) are separate projects. This repository declares no separate license. Check upstream terms before redistributing code, fonts, artwork or recordings.
