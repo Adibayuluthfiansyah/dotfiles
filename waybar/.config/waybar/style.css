@@ -151,7 +151,7 @@
 }
 
 #custom-chatgpt {
-  background-image: url("/home/ihzabaker/Projects/myhyprland/dotfiles/.config/waybar/openai.svg");
+  background-image: url("openai.svg");
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center;

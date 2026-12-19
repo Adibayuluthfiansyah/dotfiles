@@ -14,7 +14,6 @@ hl.env("LIBVA_DRIVER_NAME", "iHD")
 -- Force all apps to use Wayland
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
@@ -32,7 +31,7 @@ hl.config({
 })
 
 -- XCompose file
-hl.env("XCOMPOSEFILE", "~/.XCompose")
+hl.env("XCOMPOSEFILE", os.getenv("HOME") .. "/.XCompose")
 
 -- Don't show update news on first launch
 hl.config({

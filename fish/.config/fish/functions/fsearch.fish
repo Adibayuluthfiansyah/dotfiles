@@ -1,14 +1,14 @@
 function fsearch --description 'Interactive ripgrep + FZF source-code search with bounded Bat preview'
-    if not type -q rg; or not type -q fzf
-        echo "fsearch: requires rg and fzf" >&2
+    if not type -q rg; or not type -q fzf; or not type -q bat; or not type -q nvim
+        echo "fsearch: requires rg, fzf, bat and nvim" >&2
         return 127
     end
 
     set -l initial_query (string join ' ' -- $argv)
-    set -l rg_base "rg --column --line-number --no-heading --color=always --smart-case --hidden --glob '!.git' --glob '!node_modules' --glob '!target' --glob '!*.env*' --glob '!*.key' --glob '!*.pem' --glob '!*id_rsa*' --glob '!*id_ed25519*'"
+    set -l rg_flags --column --line-number --no-heading --color=always --smart-case --hidden --glob '!.git' --glob '!node_modules' --glob '!target' --glob '!*.env*' --glob '!*.key' --glob '!*.pem' --glob '!*id_rsa*' --glob '!*id_ed25519*'
 
     set -l selected (
-        eval "$rg_base -- "(string escape -- "$initial_query")" 2>/dev/null" | \
+        command rg $rg_flags -- "$initial_query" 2>/dev/null | \
         fzf --ansi \
             --delimiter=':' \
             --border-label=' Ripgrep Search ' \

@@ -1,0 +1,3 @@
+#!/bin/bash
+# Omarchy runs this after committing the new theme.
+exec python3 -B "$HOME/.local/state/morn1ngst4r/sunset/recolor.py"

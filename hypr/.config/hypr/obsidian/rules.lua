@@ -16,7 +16,7 @@ function M.apply(opts)
 
   hl.window_rule({
     name = "obsidian-files",
-    match = { class = "^(thunar|org.gnome.Nautilus)$" },
+    match = { class = "^folio$" },
     opacity = "0.95 0.88",
   })
 

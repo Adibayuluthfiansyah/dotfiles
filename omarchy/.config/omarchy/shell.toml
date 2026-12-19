@@ -4,7 +4,7 @@ background-alpha = 0.03
 size-horizontal = 32
 
 [font]
-base-size = 13
+base-size = 12
 
 [controls]
 hover-cursor-fill-alpha = 0.10

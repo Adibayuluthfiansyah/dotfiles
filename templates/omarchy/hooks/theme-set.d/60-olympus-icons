@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+s="$HOME/.local/state/omarchy/current"
+[[ $(cat "$s/theme.name") == olympus && $(cat "$s/theme/icons.theme") == Yaru-wartybrown ]] || exit 0
+[[ -f /usr/share/icons/Yaru-wartybrown/index.theme ]] || exit 0
+q=$(realpath "${XDG_CONFIG_HOME:-$HOME/.config}/qtengine/config.json")
+if ! jq -e '.theme.iconTheme=="Yaru-wartybrown"' "$q" >/dev/null; then
+  t=$(mktemp "$q.XXXXXXXX")
+  trap 'rm -f "$t"' EXIT
+  jq '.theme.iconTheme="Yaru-wartybrown"' "$q" >"$t"
+  chmod --reference="$q" "$t"
+  mv -T "$t" "$q"
+fi
+gsettings set org.gnome.desktop.interface icon-theme Yaru-wartybrown

@@ -10,7 +10,8 @@ Item {
   implicitHeight: root.bar ? root.bar.barSize : 26
 
   function toggle(ws) {
-    if (root.bar) root.bar.run("hyprctl dispatch togglespecialworkspace " + ws)
+    if (root.bar && /^[a-z]+$/.test(ws))
+      root.bar.run("hyprctl dispatch 'hl.dsp.workspace.toggle_special(\"" + ws + "\")'")
   }
 
   function iconFont() {

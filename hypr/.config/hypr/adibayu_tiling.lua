@@ -11,6 +11,13 @@
 -- custom modules below (different actions). Unbind stock FIRST so only ONE
 -- action fires (hl.unbind removes existing binds; ours bind right after).
 -- Verified against /usr/share/omarchy/default/hypr/bindings/*.lua.
+-- Omarchy 4.6 defaults conflict with the personal bindings loaded below.
+hl.unbind("SUPER + A")
+hl.unbind("SUPER + I")
+hl.unbind("SUPER + SHIFT + I")
+hl.unbind("SUPER + M")
+hl.unbind("SUPER + Q")
+hl.unbind("SUPER + CTRL + X")
 hl.unbind("SUPER + T") -- stock float-toggle; ours centers 1280x720
 hl.unbind("SUPER + Home") -- stock save-width; ours focuses workspace 1
 hl.unbind("SUPER + W") -- stock close-window; ours opens Network panel
@@ -37,7 +44,7 @@ hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Close active window
 hl.bind("SUPER + END", hl.dsp.window.close(), { description = "Close active window" })
 -- bindc = , mouse:274, killactive # Middle click on a window to close it
 hl.bind("SUPER + CTRL + Q", hl.dsp.exec_cmd("hyprctl kill")) -- Forcefully zap a window
-hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd("hyprctl activewindow | grep pid | tr -d 'pid:' | xargs kill")) -- Quit active window and all open instances
+hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd("~/.config/hypr/scripts/confirm-close-process")) -- Confirm termination of the entire application
 
 -- # Group nav on brackets (stock uses CTRL+arrows/ALT+TAB; these keys are unique)
 hl.bind("SUPER + bracketleft", hl.dsp.group.prev())
@@ -89,20 +96,28 @@ hl.bind("SUPER + SHIFT + A", hl.dsp.workspace.toggle_special("waydroid"))
 hl.bind("SUPER + CTRL + O", hl.dsp.window.move({ workspace = "special:obsidian", follow = false }))
 hl.bind("SUPER + SHIFT + O", hl.dsp.workspace.toggle_special("obsidian"))
 
--- Stock binds SUPER+T (float toggle); ours centers 1280x720 instead.
--- Unbind stock first so only ONE action fires (verified hl.unbind in source).
-hl.unbind("SUPER + T")
--- Toggle focused window between normal and 1280x720 centered
-hl.bind("SUPER + T", hl.dsp.exec_cmd("hyprctl dispatch togglefloating && hyprctl dispatch resizeactive exact 1280 720 && hyprctl dispatch centerwindow"))
+-- Toggle the focused client. Only a newly floated window gets a new size.
+hl.bind("SUPER + T", function()
+    local w = hl.get_active_window()
+    if not w then return end
+    local entering = not w.floating
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    if entering and w.floating and w.active then
+        hl.dispatch(hl.dsp.window.resize({ x = 1280, y = 720, relative = false }))
+        hl.dispatch(hl.dsp.window.center())
+    end
+end)
 
 hl.bind("SUPER + D", hl.dsp.window.fullscreen({ mode = "maximized" }), { description = "Maximize" })
 -- bindd = SUPER SHIFT, F, Spoof Fullscreen, fullscreenstate, 0 3
 
--- Stock binds SUPER+Home (save window width); ours focuses workspace 1.
--- Unbind FIRST (removes stock's), then bind ours — order matters.
-hl.unbind("SUPER + Home")
 hl.bind("SUPER + Home", hl.dsp.focus({ workspace = "1" }))
--- Workspaces (keysyms; stock uses code:NN — both fire harmlessly on same target)
+-- Global workspace numbers take precedence over per-monitor bindings and bar panels.
+for code = 10, 19 do
+    hl.unbind("SUPER + code:" .. code)
+    hl.unbind("SUPER + SHIFT + code:" .. code)
+    if code < 19 then hl.unbind("SUPER + CTRL + code:" .. code) end
+end
 hl.bind("SUPER + 1", hl.dsp.focus({ workspace = "1" })) -- Open workspace 1
 hl.bind("SUPER + 2", hl.dsp.focus({ workspace = "2" })) -- Open workspace 2
 hl.bind("SUPER + 3", hl.dsp.focus({ workspace = "3" })) -- Open workspace 3
@@ -181,7 +196,7 @@ hl.bind("SUPER + X", hl.dsp.submap("winedit"))
 hl.define_submap("winedit", function()
     -- --- Move active window with arrow keys ---
     hl.bind("LEFT", hl.dsp.window.move({ x = -10, y = 0, relative = true }), { repeating = true })
-    hl.bind("RIGHT", hl.dsp.window.move({ x = 10, y = 1, relative = true }), { repeating = true })
+    hl.bind("RIGHT", hl.dsp.window.move({ x = 10, y = 0, relative = true }), { repeating = true })
     hl.bind("UP", hl.dsp.window.move({ x = 0, y = -10, relative = true }), { repeating = true })
     hl.bind("DOWN", hl.dsp.window.move({ x = 0, y = 10, relative = true }), { repeating = true })
 
@@ -211,5 +226,5 @@ hl.bind("SUPER + CTRL + 9", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/moveTo.sh 9")) -- M
 hl.bind("SUPER + CTRL + 0", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/moveTo.sh 10")) -- Move all windows to workspace 10
 
 --#/# bindl = Mouse side buttons to switch workspaces
-hl.bind("mouse:275", hl.dsp.exec_cmd("hyprctl dispatch workspace -1"), { locked = true }) -- BTN_SIDE
-hl.bind("mouse:276", hl.dsp.exec_cmd("hyprctl dispatch workspace +1"), { locked = true }) -- BTN_EXTRA
+hl.bind("mouse:275", hl.dsp.focus({ workspace = "-1" }), { locked = true }) -- BTN_SIDE
+hl.bind("mouse:276", hl.dsp.focus({ workspace = "+1" }), { locked = true }) -- BTN_EXTRA

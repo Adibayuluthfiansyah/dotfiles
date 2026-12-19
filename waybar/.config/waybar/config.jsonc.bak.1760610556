@@ -106,8 +106,8 @@
   },
   "custom/power_profile": {
     "format": "{}",
-    "exec": "/home/ihza/.config/waybar/power_profile.sh",
-    "on-click": "/home/ihza/.config/waybar/power_profile.sh toggle && pkill -RTMIN+8 waybar",
+    "exec": "~/.config/waybar/power_profile.sh",
+    "on-click": "~/.config/waybar/power_profile.sh toggle && pkill -RTMIN+8 waybar",
     "interval": 1
   },
   "cpu": {
@@ -141,7 +141,7 @@
     "on-click": "alacritty --class=Impala -e impala"
   },
   "custom/netspeed": {
-    "exec": "/home/ihza/.config/waybar/net_speed.sh",
+    "exec": "~/.config/waybar/net_speed.sh",
     "format": "{}",
     "markup": "pango",
     "interval": 1

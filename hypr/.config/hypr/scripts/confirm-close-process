@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+"""Ask before terminating the owner of a Hyprland window, including sibling windows."""
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+def query(name):
+    return json.loads(subprocess.check_output(["hyprctl", "-j", name], timeout=3))
+
+
+def main():
+    window = query("activewindow")
+    pid, address = window.get("pid"), window.get("address")
+    if type(pid) is not int or pid <= 1 or not re.fullmatch(r"0x[0-9a-fA-F]+", address or ""):
+        raise ValueError("No active client")
+    fd = os.pidfd_open(pid)
+    try:
+        if os.stat(f"/proc/{pid}").st_uid != os.getuid():
+            raise ValueError("Different process owner")
+        name = re.sub(r"[^a-zA-Z0-9_.-]", "?", window.get("class") or "application")[:60]
+        prompt = f"Terminate {name} (PID {pid})? All its windows may close. Unsaved work may be lost."
+        # Terminal exit status alone does not prove the user chose Yes.
+        with tempfile.TemporaryDirectory() as directory:
+            approval = Path(directory) / "confirmed"
+            result = subprocess.run([
+                "kitty", "--class", "kitty-float", "-e", "sh", "-c",
+                'gum confirm --default=false "$1" && touch -- "$2"',
+                "confirm", prompt, str(approval)
+            ], check=False)
+            if result.returncode or not approval.is_file():
+                return 1
+        if not any(c.get("pid") == pid and c.get("address") == address for c in query("clients")):
+            raise ValueError("Original window closed")
+        signal.pidfd_send_signal(fd, signal.SIGTERM)
+    finally:
+        os.close(fd)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError) as error:
+        sys.exit(f"Termination cancelled: {error}")

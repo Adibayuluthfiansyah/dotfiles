@@ -1,9 +1,23 @@
--- hyprglass.lua ← hyprglass.conf (HyprGlass liquid-glass plugin)
--- Mapping verified against HyprGlass README "Lua config" section.
--- Loading: handled by hyprpm (plugin enabled:true) — the old
---   `plugin = /var/cache/hyprpm/...` line is NOT needed in Lua mode.
---   If hyprpm ever stops autoloading: `hyprctl plugin load <path>` once.
--- Guard: if the plugin is missing/broken, whole block is skipped safely.
+-- Exact build pin. A missing file or changed ABI skips autoload.
+local function loadPinnedGlass()
+    if os.getenv("HYPRGLASS_SKIP_VERSION_CHECK") then return end
+    local stat = assert(io.open("/proc/self/stat", "r"))
+    local pid = stat:read("*n")
+    stat:close()
+    local plugin = os.getenv("HYPRGLASS_PATH") or
+        (os.getenv("HOME") .. "/.local/state/morn1ngst4r/glass-06-7byNqFmO/hyprglass.so")
+    if not plugin:match("^/[%w_./%-]+$") then return end
+    local check = assert(io.popen("/usr/bin/sha256sum /proc/" .. pid .. "/exe /usr/bin/Hyprland " .. plugin .. " 2>/dev/null && echo PASS"))
+    local running, installed, binary = check:read("*l", "*l", "*l")
+    local ok = check:read("*l") == "PASS"
+    check:close()
+    local pin = "f6acb61b76ed051f023435a11a304596669b5baa7f2e0894d50f4b8c7ae14749"
+    if ok and running and installed and binary and running:sub(1,64) == pin
+        and installed:sub(1,64) == pin and binary:sub(1,64) == "c66c61e4b45225e1585b71ca1aa2db8bcd0199db22120d75c5e4fdae6153f826" then
+        hl.plugin.load(plugin)
+    end
+end
+pcall(loadPinnedGlass)
 if hl.plugin.hyprglass then
     local hg = hl.plugin.hyprglass
 
@@ -47,7 +61,7 @@ if hl.plugin.hyprglass then
         },
     })
 
-    -- layers: Quattro bar namespace is omarchy-bar (was waybar).
-    -- Whitelist is omarchy-bar-only, so the per-namespace call covers all.
     hg.layer("omarchy-bar", { preset = "waybar_glass", mask_threshold = 0.005 })
+    -- Keep the original allowlist. An empty one would enable glass on every layer.
+    hg.layer("omarchy-bar", { exclude = true })
 end
