@@ -100,12 +100,23 @@
     "transparent": false
   },
   "dock": {
-    "visibility": "hidden"
+    "visibility": "first-app",
+    "background": "glassy"
   },
   "idle": {
     "lock": 300,
     "screensaver": 150
   },
-  "plugins": [],
+  "plugins": [
+    {
+      "id": "adibayu.glass-shelf"
+    }
+  ],
+  "disabledPlugins": [
+    "omarchy.dock"
+  ],
+  "cloneSourceRestores": [
+    "adibayu.glass-shelf"
+  ],
   "version": 1
 }

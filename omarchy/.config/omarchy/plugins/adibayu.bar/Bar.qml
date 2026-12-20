@@ -1438,7 +1438,7 @@ Item {
             radius: hbarWrapper.pillRadius
             visible: !root.transparent
             gradient: Gradient {
-              GradientStop { position: 0.0;  color: Qt.rgba(1, 1, 1, hbar.isDarkSurface ? 0.12 : 0.44) }
+              GradientStop { position: 0.0;  color: Qt.rgba(1, 1, 1, hbar.isDarkSurface ? 0.105 : 0.37) }
               GradientStop { position: 0.18; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.04 : 0.14) }
               GradientStop { position: 0.50; color: "transparent" }
               GradientStop { position: 0.84; color: Qt.rgba(0, 0, 0, hbar.isDarkSurface ? 0.05 : 0.015) }
@@ -1452,7 +1452,7 @@ Item {
             color: "transparent"
             visible: !root.transparent
             border.width: 1
-            border.color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.21) : Qt.rgba(1, 1, 1, 0.74)
+            border.color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.17) : Qt.rgba(1, 1, 1, 0.58)
           }
           // 3. Delicate 1px top-crown specular catch-light (quiet industrial glass edge).
           Rectangle {
@@ -1465,8 +1465,8 @@ Item {
               orientation: Gradient.Horizontal
               GradientStop { position: 0.0;  color: "transparent" }
               GradientStop { position: 0.18; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.70) }
-              GradientStop { position: 0.50; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.84) }
-              GradientStop { position: 0.82; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.70) }
+              GradientStop { position: 0.34; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(1, 1, 1, 0.80) }
+              GradientStop { position: 0.82; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.34) }
               GradientStop { position: 1.0;  color: "transparent" }
             }
           }
