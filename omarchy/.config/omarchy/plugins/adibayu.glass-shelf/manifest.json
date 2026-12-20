@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "adibayu.glass-shelf",
+  "name": "Liquid Dock",
+  "version": "1.3.0",
+  "author": "adibayu (based on Omarchy)",
+  "description": "Liquid glass shelf with native app icons and hover labels.",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Dock.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.dock"
+  }
+}

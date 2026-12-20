@@ -8,15 +8,21 @@ The compositor applies `cinematic` from [Liquid Glass](../hypr/.config/hypr/obsi
 
 The custom bar uses [shell.json](../omarchy/.config/omarchy/shell.json) and [shell.toml](../omarchy/.config/omarchy/shell.toml). User style overrides the rendered theme. The capsule flattens the three center sections for drawing and retains the tray section in the public layout. Its Solar indicator shows 1–5 plus occupied workspaces up to 10. Check placement and drag behavior when adding new center or tray items. The separate [fork notes](../omarchy/.config/omarchy/plugins/adibayu.bar/README.md) retain historical API context.
 
+### Floating dock
+
+[Liquid Dock](../omarchy/.config/omarchy/plugins/adibayu.glass-shelf/) is a local clone of `omarchy.dock`. The shell loads it as a service under `adibayu.glass-shelf`. The `first-app` setting keeps the dock visible on empty workspaces. On an occupied workspace, move the pointer to the screen edge to show it. The `glassy` background uses the shell palette. Hovering magnifies nearby icons while the click targets stay in place.
+
+The dock uses native icons and the Omarchy pin list. The checkout leaves the default pins to Omarchy. Inspect the current settings with `omarchy-dock visibility`, `omarchy-dock background` and `omarchy-dock pinned`.
+
 ## Dependencies and origins
 
 | Scope | Components |
 | --- | --- |
-| Required base | [Omarchy](https://github.com/basecamp/omarchy) 4.6.1-1 with its packaged Quickshell, UWSM, Qt 6, portal backends and session services. [Hyprland](https://github.com/hyprwm/Hyprland) 0.57.2-12.1 with Lua support. |
+| Required base | [Omarchy](https://github.com/omacom/omarchy) 4.6.1-1 with its packaged Quickshell, UWSM, Qt 6, portal backends and session services. [Hyprland](https://github.com/hyprwm/Hyprland) 0.57.2-12.1 with Lua support. |
 | Deployment and scripts | GNU Stow 2.4.1, Git, Bash, coreutils, jq, hyprctl, Python 3.11+ with Linux pidfd support, Gum and Kitty for process confirmation |
 | Terminal workflow | Fish, Kitty, Alacritty, Tmux, FiraCode Nerd Font, Fastfetch, FZF, Zoxide, ripgrep, fd, eza, Bat, Lazygit and wl-clipboard |
 | Desktop applications | Folio 0.8.7-1, Omaview, MPV, GNOME Papers, Chromium, Firefox, Neovim, xdg-terminal-exec and GTK fallback |
-| Appearance | Vimix-cursors, Yaru-wartybrown, QtEngine, Olympus, the two personal shell plugins, Sunset, Python and GSettings. The wallpaper hook uses socat with the owe daemon. |
+| Appearance | Vimix-cursors, Yaru-wartybrown, QtEngine, Olympus, the three personal shell plugins, Sunset, Python and GSettings. The wallpaper hook uses socat with the owe daemon. |
 | Development | Independent Neovim setup, Mise, Docker and project-specific runtimes. Account routing stays private. |
 | Optional | Hyprglass, vim-tmux-navigator, Yazi, Waydroid, Rails and Foot. Matugen is only a manual CLI fallback. |
 | Hardware | The source laptop uses hybrid graphics, iHD video acceleration, a 1.2 scale fallback, XWayland zero scaling and a 28-pixel cursor. Review these before linking on another machine. |

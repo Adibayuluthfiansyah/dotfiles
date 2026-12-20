@@ -17,10 +17,13 @@ Before linking, record which destinations are absent, ordinary files or links. B
 ```bash
 cd "$HOME/dotfiles" || exit 1
 trial=$(mktemp -d) || exit 1
-packages=(hypr omarchy fish tmux fastfetch kitty bat lazygit)
+packages=(hypr fish tmux fastfetch kitty bat lazygit)
+mkdir -p "$trial/.config/omarchy/"{plugins,hooks/theme-set.d,themed}
+stow --target="$trial" omarchy
 stow --no-folding --target="$trial" "${packages[@]}"
 find "$trial" -xtype l -print
 stow --no-folding --delete --target="$trial" "${packages[@]}"
+stow --delete --target="$trial" omarchy
 ```
 
 This checks linking. The links point to your source files, so avoid editing through the trial directory. Run a generator test only on an independent copy of the checkout.
@@ -44,6 +47,20 @@ stow --no-folding --verbose --target="$HOME" "${packages[@]}"
 ```
 
 Do not use automatic adoption. Keep a record of exactly which links this operation created. The checked-in shell style uses base size 12. An existing, identical local file still needs an explicit decision about ownership.
+
+### Link the Omarchy shell
+
+For `omarchy`, use the default Stow directory folding. Each personal plugin should be one directory link. With `--no-folding`, Stow creates links inside the plugin, which the Omarchy validator rejects. Keep the shared plugin, hook and theme directories local so new files stay outside the checkout.
+
+Inspect the parent paths first. Stop if they point into another checkout or if any of the three plugin names already contain local files.
+
+```bash
+cd "$HOME/dotfiles" || exit 1
+mkdir -p "$HOME/.config/omarchy/"{plugins,hooks/theme-set.d,themed}
+stow --simulate --verbose --target="$HOME" omarchy
+```
+
+Check the preview for conflicts and unexpected links. Once the preview matches the intended layout, run `stow --verbose --target="$HOME" omarchy`. Validate the [plugin sources](#check-the-shell-plugins) directly. The validator also rejects a symlink passed as the plugin root.
 
 ## Local settings and external projects
 
@@ -95,12 +112,26 @@ xdg-terminal-exec --print-id
 
 The first two tests mock dispatch. The last two commands inspect an active session. After an upgrade, compare the installed vendor bindings, shell layout sections, theme templates and plugin ABI against your local changes. Review the working tree after theme changes as well.
 
+### Check the shell plugins
+
+Run these checks from the checkout on a machine with Omarchy installed.
+
+```bash
+for plugin in adibayu.bar adibayu.workspaces adibayu.glass-shelf; do
+  omarchy-plugin-validate "$PWD/omarchy/.config/omarchy/plugins/$plugin" || break
+done
+```
+
+After linking, check `omarchy-plugin-list --json`. Expect `adibayu.bar` to be active, `adibayu.glass-shelf` enabled and `omarchy.dock` disabled. Run `omarchy-shell shell debugBarGeometry` and look for a visible `adibayu.workspaces` entry. Check the dock on both empty and occupied workspaces.
+
+If the previous design persists after `omarchy-shell shell reloadPlugins`, save your work and run `omarchy-restart-shell` in an unlocked session. This briefly interrupts shell panels and the dock. Recheck the plugins afterward.
+
 ## Recovery and troubleshooting
 
-- **Stow conflict** — inspect the destination and its resolved target. Keep the original backup until the new session has been tested.
+- **Stow conflict** — inspect the destination and its resolved target. If `shell.toml` is a regular file, compare it with `cmp ~/.config/omarchy/shell.toml omarchy/.config/omarchy/shell.toml`. If identical, move the regular file to a private backup before linking. If they differ, merge the intended settings first. Once linked, changing the display text size in Omarchy can update the checkout through this symlink. Keep the original backup until the new session has been tested.
 - **Missing module** — check the bootstrap and the personal placeholder files. A partial Hyprland installation may fail during startup.
 - **Wrong terminal** — inspect desktop-specific XDG terminal lists before the generic user list. Verify that the desktop ID and binary exist.
 - **Glass missing** — check `hyprctl plugin list` and compare both local hashes against the reviewed pins. The native layer is optional.
 - **Sunset refuses to render** — preserve local edits. Compare the template, rendered output and private manifest before deciding which version to keep.
-- **Rollback** — preview `stow --no-folding --simulate --delete --target="$HOME" PACKAGE` for a newly linked package. Only unstow if every affected link belongs to this installation. For partial deployments, reverse just the recorded new links. Restore original files, link targets, permissions and any prior generator/manifest pair from your private backup. Unstowing cannot recover overwritten content.
+- **Rollback** — preview `stow --no-folding --simulate --delete --target="$HOME" PACKAGE` for a newly linked package. For the shell package, preview with `stow --simulate --delete --target="$HOME" omarchy`. Only unstow if every affected link belongs to this installation. For partial deployments, reverse just the recorded new links. Restore original files, link targets, permissions and any prior generator/manifest pair from your private backup. Unstowing cannot recover overwritten content.
 - **Before publication** — review staged paths, generated diffs, image frames, license terms and historical privacy separately. Never distribute private state or local account wrappers.

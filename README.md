@@ -23,7 +23,7 @@ These captures predate the December 2026 Omarchy upgrade. Widget placement and d
 
 ## About
 
-I use global workspaces and named scratchpads to keep applications within reach. The center of the bar shows the active workspace. A cinematic Hyprland profile draws its borders and shadows from Olympus, and a small set of templates carries the palette into the terminal.
+I use global workspaces and named scratchpads to keep applications within reach. The Solar indicator tracks the active workspace along the horizon. The floating dock shows native app icons and hover labels. Once a window opens on that workspace, move the pointer to the bottom edge to reveal the dock. A cinematic Hyprland profile draws its borders and shadows from Olympus, and a small set of templates carries the palette into the terminal.
 
 Omarchy supplies session startup, desktop services, the application launcher, notifications, capture tools and theme rendering. Obsidian Blade adds the glass capsule, Solar indicator, gestures, window rules and shortcuts. The personal layers load after the vendor defaults.
 
@@ -44,7 +44,7 @@ This is a record of the source machine. Deployment and recovery were simulated i
 | Path | Ownership |
 | --- | --- |
 | `hypr/` | Lua entry point, Obsidian modules, input, window rules and helpers |
-| `omarchy/` | Personal bar and workspace plugins, shell layout, Kitty template and Fish palette hook |
+| `omarchy/` | Personal bar, workspace and dock plugins, shell layout, Kitty template and Fish palette hook |
 | `fish/` · `kitty/` · `tmux/` | Native prompt, cursor motion, keymaps and session picker |
 | `fastfetch/` · `tmux/.config/tmux/conf/theme.conf` | Six tracked outputs managed by Sunset |
 | `bat/` · `lazygit/` | CLI preferences |
@@ -58,8 +58,11 @@ This is a record of the source machine. Deployment and recovery were simulated i
 Read the [restore guide](docs/restore.md) before linking anything. Back up both your existing files and the targets of any symlinks. From the checkout, preview only the packages you intend to use.
 
 ```bash
-stow --no-folding --simulate --verbose --target="$HOME" hypr omarchy fish tmux fastfetch kitty bat lazygit
+stow --no-folding --simulate --verbose --target="$HOME" hypr fish tmux fastfetch kitty bat lazygit
+stow --simulate --verbose --target="$HOME" omarchy
 ```
+
+Follow the [Omarchy linking steps](docs/restore.md#link-the-omarchy-shell) to keep each plugin directory intact. Keep all three [shell plugins](omarchy/.config/omarchy/plugins/) together. The supplied `shell.json` disables the stock dock and loads `adibayu.glass-shelf`.
 
 Resolve every conflict first. Linking a package changes live desktop configuration. Treat `templates/`, `tools/`, `archive/` and `waybar/` separately. The native plugin, Olympus, Neovim and personal account settings live outside this repository.
 
@@ -86,4 +89,4 @@ Review the working tree before and after upgrades or theme changes. Stow links a
 
 Built on [GNU Stow](https://www.gnu.org/software/stow/), [Omarchy](https://omarchy.org/), [Hyprland](https://hypr.land/), [Quickshell](https://quickshell.outfoxxed.me/), [Fish](https://fishshell.com/), [Tmux](https://github.com/tmux/tmux), [Fastfetch](https://github.com/fastfetch-cli/fastfetch), [Kitty](https://sw.kovidgoyal.net/kitty/), and [vim-tmux-navigator](https://github.com/christoomey/vim-tmux-navigator).
 
-The bar is derived from Omarchy's bar. [Olympus](https://github.com/Jxanpi/omarchy-olympus-theme) and [Hyprglass](https://github.com/hyprnux/hyprglass) are separate projects. This repository declares no separate license. Check upstream terms before redistributing code, fonts, artwork or recordings.
+The bar, workspace widget and dock include code derived from [Omarchy](https://github.com/omacom/omarchy/tree/v4.6.1/shell/plugins). See the [upstream MIT notice](docs/licenses/omarchy.txt). [Olympus](https://github.com/Jxanpi/omarchy-olympus-theme) and [Hyprglass](https://github.com/hyprnux/hyprglass) are separate projects. This repository declares no separate license. Check upstream terms before redistributing code, fonts, artwork or recordings.

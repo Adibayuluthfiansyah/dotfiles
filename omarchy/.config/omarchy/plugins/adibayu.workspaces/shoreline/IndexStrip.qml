@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 
 // First Light. The engraved shoreline is static. Only the solar plate moves.
 Item {
@@ -45,9 +44,23 @@ Item {
     anchors.topMargin: 4
     anchors.bottomMargin: 4
     radius: Math.round(height / 2)
-    color: Qt.rgba(0, 0, 0, strip.isDarkPaper ? 0.075 : 0.028)
+    gradient: Gradient {
+      GradientStop { position: 0; color: Qt.rgba(0,0,0,strip.isDarkPaper ? .14 : .045) }
+      GradientStop { position: 1; color: Qt.rgba(strip.paper.r,strip.paper.g,strip.paper.b,.07) }
+    }
     border.width: 1
-    border.color: Qt.rgba(strip.textColor.r, strip.textColor.g, strip.textColor.b, strip.isDarkPaper ? 0.29 : 0.34)
+    border.color: Qt.rgba(strip.textColor.r, strip.textColor.g, strip.textColor.b, strip.isDarkPaper ? .19 : .25)
+    Rectangle {
+      x: parent.radius
+      width: parent.width - 2 * x
+      height: 1
+      gradient: Gradient {
+        orientation: Gradient.Horizontal
+        GradientStop { position: 0; color: "transparent" }
+        GradientStop { position: .28; color: Qt.rgba(1,1,1,.18) }
+        GradientStop { position: 1; color: "transparent" }
+      }
+    }
   }
 
   Canvas {
@@ -55,6 +68,8 @@ Item {
     anchors.fill: parent
     visible: !strip.vertical
     property color line: strip.light
+    property color base: strip.paper
+    onBaseChanged: requestPaint()
     onLineChanged: requestPaint()
     onVisibleChanged: if (visible) requestPaint()
     onWidthChanged: requestPaint()
@@ -62,62 +77,56 @@ Item {
     onPaint: {
       const g = getContext("2d")
       g.clearRect(0,0,width,height)
-      // Restrained engraved shoreline: soft shadow trough + gentle top catch-light.
-      g.fillStyle = "black"
-      g.globalAlpha = .24
-      g.fillRect(strip.margin, height-13, width-2*strip.margin, 2)
-      g.fillStyle = line
-      g.globalAlpha = .16
-      g.fillRect(strip.margin + 6, height-14, Math.max(0, width-2*strip.margin - 12), 1)
-      // Calm dry-brush cliffs that support the solar orb without competing for salience.
+      g.save()
+      g.translate(0,height-12)
+      // Two overlapping ridgelines meet a single waterline.
       if (strip.margin > 20) {
-        for (let side = 0; side < 2; side++) {
-          for (let x = 7; x < strip.margin; ++x) {
-            const u = x / strip.margin
-            const crest = Math.sin(u*8+side)*3 + Math.sin(u*24+side)*1.6 + Math.sin(u*47)*.9
-            const rise = (1-u) * (17+crest+side*2)
-            for (let band = 0; band < 4; ++band) {
-              const px = side ? width-x : x
-              const py = height-12-Math.round(rise*(1-.23*band))
-              if (band === 0 || (x+band)%5 !== 0) {
-                if (band === 0) {
-                  g.fillStyle = "black"
-                  g.globalAlpha = Math.min(1,(x-6)/25) * 0.24
-                  g.fillRect(px + (side ? -1 : 1), py + 1, 1, 1)
-                }
-                g.fillStyle = line
-                g.globalAlpha = Math.min(1,(x-6)/25) * (.62-.15*band)
-                g.fillRect(px, py, 1, 1)
-              }
+        const ridges = [
+          [[6,7],[12,9],[16,8],[23,12],[26,11],[30,14],[37,9],[42,9],[48,6],[52,5],[58,7],[64,4],[72,2],[88,0]],
+          [[6,10],[11,12],[14,11],[18,12],[23,8],[29,7],[34,5],[39,6],[43,4],[54,2],[60,2],[75,0]]
+        ]
+        for (let side=0; side<2; ++side) {
+          g.save()
+          if (side) { g.translate(width,0); g.scale(-1,1) }
+          g.lineJoin = "round"
+          const crest = g.createLinearGradient(6,0,27,0)
+          crest.addColorStop(0,"transparent")
+          crest.addColorStop(1,line)
+          for (let i=0; i<2; ++i) {
+            const ridge = ridges[i]
+            const points = () => {
+              for (const p of ridge) g.lineTo(p[0],-p[1]*(side ? .9 : 1))
             }
+            g.beginPath()
+            g.moveTo(6,0)
+            points()
+            g.fillStyle = i ? base : line
+            g.globalAlpha = i ? .38 : .10
+            g.fill()
+            g.beginPath()
+            g.moveTo(6,-ridge[0][1]*(side ? .9 : 1))
+            points()
+            g.lineWidth = .9
+            g.strokeStyle = crest
+            g.globalAlpha = i ? .76 : .44
+            g.stroke()
           }
+          g.restore()
         }
       }
-      g.fillStyle = line
-      for (let j = 0; j < 4; ++j) {
-        for (let x = 0; x < width; ++x) {
-          const edge = Math.min(x, width - x)
-          const swell = Math.max(0, 1 - edge / Math.max(1,strip.margin))
-          const y = height - 11 + j*2 - Math.round(swell * (4 + 3*Math.sin(x/9+j*.6)) * (1-j/4))
-          g.globalAlpha = Math.max(0, Math.min(1, (edge-7)/29)) * (.30 - j*.065)
-          if (j === 0 || Math.sin(x*.21+j*4)+Math.cos(x*.08+j) > -.6+j*.21) g.fillRect(x,y,1,1)
-        }
-      }
+      const water = g.createLinearGradient(6,0,width-6,0)
+      water.addColorStop(0,"transparent")
+      water.addColorStop(.18,line)
+      water.addColorStop(.82,line)
+      water.addColorStop(1,"transparent")
+      g.fillStyle = water
+      g.globalAlpha = .38
+      g.fillRect(6,0,width-12,1)
+      g.restore()
     }
   }
   readonly property real targetX: vertical ? 0 : margin + selected * step
   readonly property real targetY: vertical ? selected * step : 0
-
-  // Soft borderless diffused glass lens glow behind the active orb (zero nested-outline clutter).
-  Rectangle {
-    visible: sun.visible && !strip.vertical
-    width: strip.step - 2
-    height: strip.pitch - 10
-    radius: Math.round(height / 2)
-    x: sun.x + 1
-    y: 5
-    color: Qt.rgba(strip.light.r, strip.light.g, strip.light.b, strip.isDarkPaper ? 0.042 : 0.060)
-  }
 
   // Refined traveling solar illumination across the horizon & bottom glass rim.
   Rectangle {
@@ -182,65 +191,46 @@ Item {
       onGlintChanged: requestPaint()
       onWidthChanged: requestPaint()
       onHeightChanged: requestPaint()
-      layer.enabled: true
-      layer.effect: MultiEffect {
-        shadowEnabled: true
-        shadowColor: Qt.rgba(0, 0, 0, strip.isDarkPaper ? 0.27 : 0.20)
-        shadowBlur: 0.54
-        shadowHorizontalOffset: 1.0
-        shadowVerticalOffset: sun.traveling ? 1.6 : 1.0
-        Behavior on shadowVerticalOffset { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
-      }
       onPaint: {
         const g = getContext("2d")
         g.clearRect(0,0,width,height)
         g.save()
-        g.translate(width/2,height*.47)
-        g.scale(height/42.5,height/42.5)
+        g.translate(width/2,height/2-2)
+        g.scale(height/42,height/42)
+        // The back arc is occluded by the glass. The front arc clears the digits.
+        const band = g.createLinearGradient(-19,0,19,0)
+        band.addColorStop(0,key)
+        band.addColorStop(.26,glint)
+        band.addColorStop(.60,key)
+        band.addColorStop(1,glint)
+        g.strokeStyle = band
+        g.lineWidth = 1
+        g.globalAlpha = .58
         g.beginPath()
-        g.rect(-23,-19,46,30)
-        g.clip()
-        // Sculpted satin-metallic sphere: theme-harmonious glint -> luminous key -> soft shadowed underside.
-        const shade = g.createRadialGradient(-7.2,-10.2,0.5,1.2,1.6,15.8)
-        shade.addColorStop(0.0, glint)
-        shade.addColorStop(0.50, key)
-        shade.addColorStop(0.90, surface)
-        shade.addColorStop(1.0, "rgba(0,0,0,0.72)")
+        g.moveTo(-19,6)
+        g.bezierCurveTo(-18,0,18,-8,19,0)
+        g.stroke()
+        g.globalAlpha = 1
+        const shade = g.createRadialGradient(-4,-5,1,0,0,13.8)
+        shade.addColorStop(0,Qt.tint(key,Qt.rgba(glint.r,glint.g,glint.b,.58)))
+        shade.addColorStop(.62,key)
+        shade.addColorStop(.91,Qt.tint(key,Qt.rgba(surface.r,surface.g,surface.b,.51)))
+        shade.addColorStop(1,key)
         g.fillStyle = shade
         g.beginPath()
-        g.arc(0,0,15.0,0,Math.PI*2)
+        g.arc(0,0,13.4,0,2*Math.PI)
         g.fill()
-        // Soft upper-left directional specular crescent.
+        g.globalAlpha = .72
         g.strokeStyle = glint
-        g.globalAlpha = 0.42
-        g.lineWidth = 0.8
         g.beginPath()
-        g.arc(0,0,13.9,3.48,4.90)
+        g.arc(0,0,12.4,3.57,4.92)
         g.stroke()
-        // Subtle lower-right Fresnel bounce rim.
-        g.globalAlpha = 0.20
-        g.strokeStyle = glint
-        g.lineWidth = 1.0
+        g.globalAlpha = .94
+        g.strokeStyle = band
         g.beginPath()
-        g.arc(0,0,14.2,0.32,1.50)
+        g.moveTo(-19,6)
+        g.bezierCurveTo(-19,14,19,7,19,0)
         g.stroke()
-        g.globalAlpha = 1.0
-        // Fine orbital stroke. The plate supplies the shared shadow.
-        const band = g.createLinearGradient(-19,0,20,0)
-        band.addColorStop(0.0, key)
-        band.addColorStop(0.24, glint)
-        band.addColorStop(0.56, key)
-        band.addColorStop(0.90, surface)
-        band.addColorStop(1.0, glint)
-        g.rotate(-.13)
-        for (let i=0; i<2; ++i) {
-          g.beginPath()
-          g.moveTo(-13,-4.0)
-          g.bezierCurveTo(-38,12.0,36,12.0,14,-4.0)
-          g.strokeStyle = i ? band : surface
-          g.lineWidth = i ? 1.0 : 1.52
-          g.stroke()
-        }
         g.restore()
       }
     }
@@ -251,7 +241,7 @@ Item {
       font.family: "Inter Display"
       font.features: { "tnum": 1 }
       font.weight: Font.DemiBold
-      font.pixelSize: 13
+      font.pixelSize: 12
       font.letterSpacing: 0
       text: String(strip.current).padStart(2, "0")
       color: strip.paper
@@ -273,7 +263,7 @@ Item {
       height: 3
       radius: 1.5
       color: "black"
-      opacity: sun.traveling ? .08 : .16
+      opacity: sun.traveling ? .06 : .12
       Behavior on opacity { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
       Behavior on width { NumberAnimation { duration: 105; easing.type: Easing.OutCubic } }
     }
@@ -281,7 +271,7 @@ Item {
 
   // Calm depth-staggered water reflection ripples (short natural settlement).
   Repeater {
-    model: [21,13,6]
+    model: [28,16,7]
     Item {
       required property int index
       required property int modelData
@@ -290,16 +280,23 @@ Item {
       height: strip.pitch
       x: strip.targetX
       y: strip.targetY
-      Behavior on x { NumberAnimation { duration: 206 + index * 12; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
-      Behavior on y { NumberAnimation { duration: 206 + index * 12; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+      Behavior on x { NumberAnimation { duration: 220 + index * 14; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+      Behavior on y { NumberAnimation { duration: 220 + index * 14; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
       Rectangle {
-        opacity: (.70 - parent.index * .19) * (sun.traveling ? 0.76 : 1.0)
+        opacity: (.92 - parent.index * .25) * (sun.traveling ? 0.69 : 1.0)
         width: parent.modelData * strip.pitch / 40
         height: 1
         radius: height / 2
-        x: Math.round((sun.width - width)/2) + [0,1,1][parent.index]
+        x: Math.round((sun.width - width)/2) + [0,-1,1][parent.index]
         y: sun.height - 10 + [0,2,4][parent.index]
-        color: strip.light
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+          GradientStop { position: 0; color: "transparent" }
+          GradientStop { position: .28; color: strip.light }
+          GradientStop { position: .46; color: strip.textColor }
+          GradientStop { position: .72; color: strip.light }
+          GradientStop { position: 1; color: "transparent" }
+        }
         Behavior on opacity { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
       }
     }
@@ -322,8 +319,8 @@ Item {
         text: String(modelData.number).padStart(2,"0")
         font.family: "Inter Display"
         font.features: { "tnum": 1 }
-        font.pixelSize: 13
-        font.weight: modelData.busy ? Font.DemiBold : Font.Medium
+        font.pixelSize: 12
+        font.weight: modelData.busy ? 550 : Font.Medium
         color: hit.containsMouse ? strip.light : strip.textColor
         opacity: hit.containsMouse ? 1.0 : (modelData.busy ? 0.94 : (strip.isDarkPaper ? 0.71 : 0.82))
         scale: hit.pressed ? 0.96 : 1.0
@@ -335,8 +332,8 @@ Item {
       Rectangle {
         visible: !stop.underSun && (modelData.busy || hit.containsMouse)
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height - 9
-        width: hit.containsMouse ? 15 : 9
+        y: parent.height - 8
+        width: hit.containsMouse ? 12 : 6
         height: 1.5
         radius: 0.75
         color: strip.light
