@@ -1923,7 +1923,7 @@ Item {
       id: horizontalModuleList
 
       Row {
-        spacing: Style.space(2)
+        spacing: Style.space(moduleListRoot.region === "right" ? 3 : 2)
 
         Repeater {
           model: moduleListRoot.entries

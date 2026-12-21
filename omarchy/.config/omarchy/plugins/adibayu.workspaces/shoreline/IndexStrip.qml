@@ -283,7 +283,7 @@ Item {
       Behavior on x { NumberAnimation { duration: 220 + index * 14; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
       Behavior on y { NumberAnimation { duration: 220 + index * 14; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
       Rectangle {
-        opacity: (.92 - parent.index * .25) * (sun.traveling ? 0.69 : 1.0)
+        opacity: (.81 - parent.index * .23) * (sun.traveling ? 0.69 : 1.0)
         width: parent.modelData * strip.pitch / 40
         height: 1
         radius: height / 2

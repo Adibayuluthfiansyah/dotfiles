@@ -52,7 +52,7 @@ Do not use automatic adoption. Keep a record of exactly which links this operati
 
 For `omarchy`, use the default Stow directory folding. Each personal plugin should be one directory link. With `--no-folding`, Stow creates links inside the plugin, which the Omarchy validator rejects. Keep the shared plugin, hook and theme directories local so new files stay outside the checkout.
 
-Inspect the parent paths first. Stop if they point into another checkout or if any of the three plugin names already contain local files.
+Inspect the parent paths first. Stop if they point into another checkout or if any of the plugin directories already contain local files.
 
 ```bash
 cd "$HOME/dotfiles" || exit 1
@@ -117,12 +117,15 @@ The first two tests mock dispatch. The last two commands inspect an active sessi
 Run these checks from the checkout on a machine with Omarchy installed.
 
 ```bash
-for plugin in adibayu.bar adibayu.workspaces adibayu.glass-shelf; do
-  omarchy-plugin-validate "$PWD/omarchy/.config/omarchy/plugins/$plugin" || break
-done
+(
+  set -e
+  for plugin in "$PWD"/omarchy/.config/omarchy/plugins/adibayu.*; do
+    omarchy-plugin-validate "$plugin"
+  done
+)
 ```
 
-After linking, check `omarchy-plugin-list --json`. Expect `adibayu.bar` to be active, `adibayu.glass-shelf` enabled and `omarchy.dock` disabled. Run `omarchy-shell shell debugBarGeometry` and look for a visible `adibayu.workspaces` entry. Check the dock on both empty and occupied workspaces.
+After linking, check `omarchy-plugin-list --json`. Expect `adibayu.bar` to be active. Check that `adibayu.workspaces`, `adibayu.controls`, `adibayu.glass-shelf`, `adibayu.switcher` and `adibayu.clipboard` are enabled. Leave `omarchy.dock`, `omarchy.clipboard` and `adibayu.orbit` disabled. Run `omarchy-shell shell debugBarGeometry` and look for a visible `adibayu.workspaces` entry. Check the dock on both empty and occupied workspaces.
 
 If the previous design persists after `omarchy-shell shell reloadPlugins`, save your work and run `omarchy-restart-shell` in an unlocked session. This briefly interrupts shell panels and the dock. Recheck the plugins afterward.
 

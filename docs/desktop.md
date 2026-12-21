@@ -22,7 +22,7 @@ The dock uses native icons and the Omarchy pin list. The checkout leaves the def
 | Deployment and scripts | GNU Stow 2.4.1, Git, Bash, coreutils, jq, hyprctl, Python 3.11+ with Linux pidfd support, Gum and Kitty for process confirmation |
 | Terminal workflow | Fish, Kitty, Alacritty, Tmux, FiraCode Nerd Font, Fastfetch, FZF, Zoxide, ripgrep, fd, eza, Bat, Lazygit and wl-clipboard |
 | Desktop applications | Folio 0.8.7-1, Omaview, MPV, GNOME Papers, Chromium, Firefox, Neovim, xdg-terminal-exec and GTK fallback |
-| Appearance | Vimix-cursors, Yaru-wartybrown, QtEngine, Olympus, the three personal shell plugins, Sunset, Python and GSettings. The wallpaper hook uses socat with the owe daemon. |
+| Appearance | Vimix-cursors, Yaru-wartybrown, QtEngine, Olympus, the six configured personal shell plugins, Sunset, Python and GSettings. The wallpaper hook uses socat with the owe daemon. |
 | Development | Independent Neovim setup, Mise, Docker and project-specific runtimes. Account routing stays private. |
 | Optional | Hyprglass, vim-tmux-navigator, Yazi, Waydroid, Rails and Foot. Matugen is only a manual CLI fallback. |
 | Hardware | The source laptop uses hybrid graphics, iHD video acceleration, a 1.2 scale fallback, XWayland zero scaling and a 28-pixel cursor. Review these before linking on another machine. |
@@ -41,7 +41,7 @@ These revisions identify the original inputs. The native plugin is not bundled. 
 2. Kitty imports generated colors, then personal cursor motion. Alacritty imports its own generated TOML. Both use FiraCode Nerd Font at size 9 and CSI-u mappings.
 3. The tracked `55-fish-palette` hook writes `m1-prompt.colors`. Fish's native prompt uses this palette and Git status. Interactive sessions initialize Mise, Zoxide and FZF when present.
 4. Sunset uses four Volumetric plates and one Crest template. Its ANSI output shares the standard Fastfetch plate. The five Fastfetch files and Tmux theme are intentionally tracked. Theme changes can change all six. When a file differs from the private manifest, review the edit before progressing.
-5. Optional hooks refresh owe and align GTK and Qt icons for Olympus. Review their effects before enabling. Shell lock, idle, notifications and clipboard come from Omarchy. The configured 150/300 second screensaver/lock timers are subject to session toggles and inhibitors.
+5. Optional hooks refresh owe and align GTK and Qt icons for Olympus. Review their effects before enabling. Omarchy handles locking, idle timers and notifications. The personal clipboard plugin replaces the stock panel. The configured 150/300 second screensaver/lock timers are subject to session toggles and inhibitors.
 
 ## Application defaults
 

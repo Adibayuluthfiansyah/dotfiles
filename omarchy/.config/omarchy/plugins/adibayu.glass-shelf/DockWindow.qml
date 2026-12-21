@@ -450,7 +450,7 @@ PanelWindow {
     radius: Math.min(width, height) / 2
     color: "transparent"
 
-    // Only the static base casts a shadow. Hover and app images stay outside the effect.
+    // Keep the shelf shadow independent of icon movement.
     Rectangle {
       anchors.fill: parent
       radius: shelf.radius
@@ -488,8 +488,8 @@ PanelWindow {
       gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop { position: 0; color: "transparent" }
-        GradientStop { position: 0.18; color: Qt.rgba(1, 1, 1, shelf.light ? 0.70 : 0.18) }
-        GradientStop { position: 0.34; color: Qt.rgba(1, 1, 1, shelf.light ? 0.80 : 0.32) }
+        GradientStop { position: 0.18; color: Qt.rgba(1, 1, 1, shelf.light ? 0.60 : 0.18) }
+        GradientStop { position: 0.34; color: Qt.rgba(1, 1, 1, shelf.light ? 0.68 : 0.28) }
         GradientStop { position: 0.82; color: Qt.rgba(1, 1, 1, shelf.light ? 0.34 : 0.09) }
         GradientStop { position: 1; color: "transparent" }
       }
@@ -702,6 +702,73 @@ PanelWindow {
     }
   }
 
+  // Keep the original image on screen. Only the shadow and glaze sample
+  // the shared alpha texture, so scaling the icon keeps its native detail.
+  component IconRelief: Item {
+    id: relief
+    required property real proximity
+    default property alias artwork: face.data
+    readonly property bool effects: GraphicsInfo.api !== GraphicsInfo.Software
+
+    Item {
+      id: face
+      anchors.fill: parent
+    }
+
+    ShaderEffectSource {
+      id: silhouette
+      anchors.fill: face
+      visible: false
+      sourceItem: relief.effects ? face : null
+      textureSize: Qt.size(face.width * 2, face.height * 2)
+      smooth: true
+    }
+
+    MultiEffect {
+      z: -1
+      anchors.fill: face
+      visible: relief.effects
+      source: silhouette
+      brightness: -1
+      blurEnabled: true
+      blurMax: 8
+      blur: 0.36
+      opacity: (shelf.light ? 0.32 : 0.49) * (1 - 0.24 * relief.proximity)
+      transform: Translate {
+        x: 0.5
+        y: 1.1 + relief.proximity * 1.65
+      }
+    }
+
+    Item {
+      anchors.fill: face
+      visible: relief.effects
+      layer.enabled: relief.effects
+      layer.effect: MultiEffect {
+        maskEnabled: true
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+        maskSource: silhouette
+      }
+      opacity: 0.80 + 0.20 * relief.proximity
+
+      // Overscan keeps the rotated gradient covering all four corners.
+      Rectangle {
+        anchors.centerIn: parent
+        width: parent.width * 1.34
+        height: width
+        rotation: -22
+        gradient: Gradient {
+          GradientStop { position: 0.03; color: Qt.rgba(1, 1, 1, shelf.light ? 0.36 : 0.50) }
+          GradientStop { position: 0.26; color: Qt.rgba(1, 1, 1, 0.105) }
+          GradientStop { position: 0.45; color: "transparent" }
+          GradientStop { position: 0.74; color: Qt.rgba(0, 0, 0, 0.055) }
+          GradientStop { position: 0.98; color: Qt.rgba(0, 0, 0, 0.32) }
+        }
+      }
+    }
+  }
+
   component Slot: Item {
     id: slot
 
@@ -720,12 +787,12 @@ PanelWindow {
     property real spread: -distance * peak * window.iconSize * 0.22
     Behavior on proximity { NumberAnimation { duration: Style.duration(peak > 0 ? 145 : 180); easing.type: Easing.OutCubic } }
     Behavior on spread { NumberAnimation { duration: Style.duration(peak > 0 ? 155 : 180); easing.type: Easing.OutCubic } }
-    readonly property real lift: proximity * window.iconSize * 0.125
+    readonly property real lift: proximity * window.iconSize * 0.135
     readonly property real dx: window.vertical ? (window.position === "left" ? lift : -lift) : spread
     readonly property real dy: window.vertical ? spread : (window.position === "top" ? lift : -lift)
     property real compression: pressed && !window.dragging && !window.movingDock ? 0.93 : 1
     Behavior on compression { NumberAnimation { duration: Style.duration(pressed ? 85 : 155); easing.type: Easing.OutCubic } }
-    readonly property real zoom: Style.reduceMotion ? 1 : compression * (1 + proximity * 0.235)
+    readonly property real zoom: Style.reduceMotion ? 1 : compression * (1 + proximity * 0.21)
     onHoveredChanged: {
       if (hovered) window.tipSlot = slot
       else if (window.tipSlot === slot) window.tipSlot = null
@@ -826,7 +893,8 @@ PanelWindow {
     // A grid of app squares reads as "all apps" in any icon theme. Drawn
     // rather than taken from a font, so its edges stay crisp on the
     // transparent dock and it fills its slot like the app icons beside it.
-    Item {
+    IconRelief {
+      proximity: appsSlot.proximity
       x: window.leftInset + window.iconInset
       y: window.topInset + window.iconInset
       width: window.iconSize
@@ -1006,7 +1074,8 @@ PanelWindow {
   // A theme switch redraws Omarchy's app icons. The icon on screen stays until
   // its successor has loaded, rather than blanking while it loads, and the new
   // one fades in over it like the bar's palette.
-  component AppIcon: Item {
+  component AppIcon: IconRelief {
+    proximity: ownerSlot.proximity
     id: appIcon
     required property Item ownerSlot
     // Optical compensation for transparent padding in the native Omarchy SVGs.
@@ -1014,7 +1083,8 @@ PanelWindow {
       switch (ownerSlot.key) {
         case "omawrite": return 1.075
         case "omarchy-browser": return 1.015
-        case "folio": case "Game Vibes": return 1.04
+        case "folio": return 1.065
+        case "Game Vibes": return 1.04
         case "omacalc": return 1.01
         default: return 1
       }

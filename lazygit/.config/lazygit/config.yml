@@ -1,7 +1,7 @@
-# ~/.config/lazygit/config.yml — Obsidian Edition (Lazygit 0.66.2)
+# ~/.config/lazygit/config.yml — Obsidian Edition
 # Safety: zero automatic remote fetches, zero background update checks, zero auto-forward mutations.
 gui:
-  colorScheme: dark
+  colorScheme: auto
   nerdFontsVersion: "3"
   showFileIcons: true
   border: rounded
@@ -10,38 +10,14 @@ gui:
   showDivergenceFromBaseBranch: arrowAndNumber
   wrapLinesInDiffView: true
   useHunkModeInDiffView: true
+  # Terminal colors when the Omarchy overlay is unavailable.
   theme:
-    activeBorderColor:
-      - "#7FC9C4"
-      - bold
-    inactiveBorderColor:
-      - "#365258"
-    searchingActiveBorderColor:
-      - "#A9DC76"
-      - bold
-    optionsTextColor:
-      - "#7FC9C4"
-    selectedLineFgColor:
-      - "#E0EFEC"
-      - bold
-    selectedLineBgColor:
-      - "#0F2129"
-    inactiveViewSelectedLineBgColor:
-      - "#0B171C"
-    cherryPickedCommitFgColor:
-      - "#060F12"
-      - bold
-    cherryPickedCommitBgColor:
-      - "#7FC9C4"
-    markedBaseCommitFgColor:
-      - "#060F12"
-      - bold
-    markedBaseCommitBgColor:
-      - "#E5B567"
-    unstagedChangesColor:
-      - "#FF6188"
-    defaultFgColor:
-      - "#E0EFEC"
+    activeBorderColor: [cyan, bold]
+    inactiveBorderColor: [default]
+    searchingActiveBorderColor: [yellow, bold]
+    selectedLineFgColor: [bold]
+    selectedLineBgColor: [reverse]
+    unstagedChangesColor: [red]
 git:
   autoFetch: false
   autoRefresh: true

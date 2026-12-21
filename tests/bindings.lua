@@ -14,6 +14,9 @@ local function key(s)
     table.sort(mods)
     return submap .. ":" .. table.concat(mods, "/") .. ":" .. final
 end
+-- These two chords each need two dispatchers in a specific order.
+local forward, backward = key("ALT TAB"), key("ALT SHIFT TAB")
+local second = {}
 local factory = { __index = function(_, k)
     return function(args) return { k, args } end
 end }
@@ -29,10 +32,14 @@ hl = {
     end,
     bind = function(chord, action)
         local code = key(chord)
-        assert(not map[code], chord)
-        map[code] = action
+        if map[code] then
+            assert((code == forward or code == backward) and not second[code], chord)
+            second[code] = action
+        else
+            map[code] = action
+        end
     end,
-    unbind = function(chord) map[key(chord)] = nil end,
+    unbind = function(chord) map[key(chord)], second[key(chord)] = nil, nil end,
     define_submap = function(name, fn) submap = name; fn(); submap = "" end
 }
 o = { bind = function(chord, _, action) hl.bind(chord, action) end }
@@ -50,7 +57,10 @@ local count, kept = 0, 0
 for _, v in pairs(map) do
     if v == "vendor" then kept = kept + 1 else count = count + 1 end
 end
-assert(count == 109 and kept == 15)
+assert(count == 111 and kept == 15)
+assert(type(map[forward]) == "function" and second[forward][1] == "bring_to_top")
+assert(map[backward][1] == "alter_zorder" and map[backward][2].mode == "bottom")
+assert(type(second[backward]) == "function")
 for n = 10, 19 do
     for _, mods in ipairs({"SUPER", "SUPER SHIFT", "SUPER CTRL"}) do
         assert(not map[key(mods .. " code:" .. n)])
@@ -74,4 +84,4 @@ assert(#events == 4)
 submap = "winedit"
 local right = map[key("RIGHT")][2]
 assert(right.x == 10 and right.y == 0)
-print("PASS: 109 personal binds, 29 reclaimed, 15 numeric vendor binds kept")
+print("PASS: 111 personal shortcuts including both ordered Tab pairs, 29 reclaimed, 15 numeric vendor binds kept")

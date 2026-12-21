@@ -6,7 +6,7 @@ set -g window-status-separator '  '
 set -g status-style 'bg=default,fg=@fg@'
 set -g pane-border-lines single
 set -g pane-border-style 'fg=@shade@'
-set -g pane-active-border-style 'fg=@accent@'
+set -g pane-active-border-style 'fg=@pane@'
 set -g message-style 'fg=@bg@,bg=@ink@,bold'
 set -g message-command-style 'fg=@ink@,bg=@seat@'
 set -g mode-style 'fg=@bg@,bg=@accent@,bold'

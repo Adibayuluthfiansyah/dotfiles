@@ -93,6 +93,9 @@
         },
         {
           "id": "omarchy.power"
+        },
+        {
+          "id": "adibayu.controls"
         }
       ]
     },
@@ -109,14 +112,22 @@
   },
   "plugins": [
     {
+      "id": "adibayu.switcher"
+    },
+    {
       "id": "adibayu.glass-shelf"
+    },
+    {
+      "id": "adibayu.clipboard"
     }
   ],
   "disabledPlugins": [
-    "omarchy.dock"
+    "omarchy.dock",
+    "omarchy.clipboard"
   ],
   "cloneSourceRestores": [
-    "adibayu.glass-shelf"
+    "adibayu.glass-shelf",
+    "adibayu.clipboard"
   ],
   "version": 1
 }
