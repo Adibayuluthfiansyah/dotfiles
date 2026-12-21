@@ -1,6 +1,6 @@
 -- adibayu_tiling.lua ← Quattro DE-DUPED rewrite (2026-09-08)
 -- Stock Quattro (default tiling) already covers: close-all, split, pseudo,
--- group-toggle, pop, fullscreen, movefocus, TAB workspaces, ALT+Tab cycling,
+-- group-toggle, pop, fullscreen, movefocus, TAB workspaces,
 -- swap, scroll, mouse drag/resize. Those are NOT duplicated here (double-fire
 -- would toggle twice / skip workspaces). This module keeps ONLY what stock
 -- lacks: scratchpads, winedit submap, moveTo scripts, custom keys.
@@ -228,3 +228,35 @@ hl.bind("SUPER + CTRL + 0", hl.dsp.exec_cmd(HYPRSCRIPTS .. "/moveTo.sh 10")) -- 
 --#/# bindl = Mouse side buttons to switch workspaces
 hl.bind("mouse:275", hl.dsp.focus({ workspace = "-1" }), { locked = true }) -- BTN_SIDE
 hl.bind("mouse:276", hl.dsp.focus({ workspace = "+1" }), { locked = true }) -- BTN_EXTRA
+
+-- Keep Omarchy's forward/raise and lower/backward pairs in their original order.
+-- Focus moves immediately even without Quickshell. Only a held Alt asks for UI.
+do
+  local pending = false
+  local function cycle(backward)
+    local previous = hl.get_active_window()
+    local origin = previous and previous.address or ""
+    hl.dispatch(hl.dsp.window.cycle_next({ next = not backward }))
+    if pending then return end
+    pending = true
+    local function held()
+      return hl.is_key_down("Alt_L") or hl.is_key_down("Alt_R")
+    end
+    hl.timer(function()
+      pending = false
+      if not held() then return end
+      hl.dispatch(hl.dsp.event("adibayu:cycle:" .. origin))
+      -- Cover release during the layer's first frame, before Qt gets focus.
+      hl.timer(function()
+        if not held() then hl.dispatch(hl.dsp.event("adibayu:released")) end
+      end, { timeout = 240, type = "oneshot" })
+    end, { timeout = 150, type = "oneshot" })
+  end
+
+  hl.unbind("ALT + TAB")
+  hl.unbind("ALT + SHIFT + TAB")
+  hl.bind("ALT + SHIFT + TAB", hl.dsp.window.alter_zorder({ mode = "bottom" }), { description = "Reveal active window on top" })
+  hl.bind("ALT + TAB", function() cycle(false) end, { description = "Focus on next window" })
+  hl.bind("ALT + SHIFT + TAB", function() cycle(true) end, { description = "Focus on previous window" })
+  hl.bind("ALT + TAB", hl.dsp.window.bring_to_top(), { description = "Reveal active window on top" })
+end

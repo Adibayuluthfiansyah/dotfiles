@@ -52,6 +52,7 @@ def colors(theme):
     return {**{str(i): v for i, v in enumerate(ramp)}, 'ink': ink,
             'label': legible(mix(accent, fg, .48), 6), 'edge': ramp[2],
             'fg': fg, 'bg': bg, 'seat': seat, 'accent': accent,
+            'pane': legible(mix(bg, accent, .78), 3.0),
             'quiet': legible(mix(bg, fg, .68), 4.5), 'shade': mix(bg, accent, .51)}
 
 
@@ -65,7 +66,7 @@ def resolve(theme):
             f = (n % 24) / 23
             bg, bright, accent = palette['bg'], palette['ink'], palette['accent']
             hue = mix(accent, bright, .74) if n < 24 else accent
-            ink = mix(mix(bg, hue, .24 + .76*f**1.08), bright, max(0, f-.76)*2.5)
+            ink = mix(mix(bg, hue, .30 + .70*f**1.08), bright, max(0, f-.76)*2.5)
             return '38;2;' + ';'.join(map(str, ink))
         return '38;2;' + ';'.join(map(str, palette[match[1]]))
 

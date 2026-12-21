@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "adibayu.switcher",
+  "name": "Window Switcher",
+  "version": "1.0.0",
+  "author": "adibayu",
+  "description": "Choose an open window by icon and title.",
+  "kinds": [
+    "overlay"
+  ],
+  "entryPoints": {
+    "overlay": "Chooser.qml"
+  },
+  "keepLoaded": true
+}

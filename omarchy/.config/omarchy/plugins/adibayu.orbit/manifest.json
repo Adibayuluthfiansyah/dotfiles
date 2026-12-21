@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "adibayu.orbit",
+  "name": "Orbit",
+  "author": "adibayu",
+  "version": "1.0.0",
+  "description": "Theme the Orbit artwork while the native Omarchy screensaver is visible.",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Orbit.qml" }
+}

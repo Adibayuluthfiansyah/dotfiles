@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "adibayu.controls",
+  "name": "Control Center",
+  "version": "1.0.0",
+  "author": "adibayu",
+  "description": "Quick access to connectivity, sound, display, power and playback.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Controls.qml" },
+  "barWidget": {
+    "displayName": "Control Center",
+    "category": "System",
+    "defaultSection": "right",
+    "allowMultiple": false
+  }
+}

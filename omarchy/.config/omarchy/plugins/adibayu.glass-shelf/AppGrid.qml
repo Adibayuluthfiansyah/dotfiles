@@ -217,7 +217,7 @@ Item {
       width: root.cardWidth
       height: root.cardHeight
       anchors.centerIn: parent
-      radius: Style.cornerRadius
+      radius: Math.max(Style.cornerRadius, Style.space(21))
       color: Commons.Color.menu.background
       borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, root.borderWidth)
       padding: root.contentMargin
@@ -304,19 +304,33 @@ Item {
           x: root.cellGutter
           width: parent.width - root.cellGutter * 2
           height: root.headerHeight
-          radius: Style.cornerRadius
-          color: Util.alpha(Commons.Color.menu.text, 0.06)
+          radius: Math.max(Style.cornerRadius, Style.space(10))
+          color: Util.alpha(Commons.Color.menu.text, root.filterText ? 0.09 : 0.055)
+          border.color: Util.alpha(root.filterText ? Commons.Color.accent : Commons.Color.menu.text, root.filterText ? 0.52 : 0.10)
 
           Text {
+            id: lens
             anchors.left: parent.left
-            anchors.right: parent.right
             anchors.leftMargin: Style.spacing.controlPaddingX
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
+            text: ""
+            font.family: Style.font.family
+            font.pixelSize: Style.font.body
+            color: Commons.Color.menu.text
+            opacity: 0.78
+          }
+
+          Text {
+            anchors.left: lens.right
+            anchors.right: parent.right
+            anchors.leftMargin: Style.spacing.md
             anchors.rightMargin: Style.spacing.controlPaddingX
             anchors.verticalCenter: parent.verticalCenter
             textFormat: Text.PlainText
             text: root.filterText || Commons.I18n.t("dock.searchApps")
             color: Commons.Color.menu.text
-            opacity: root.filterText ? 1 : 0.58
+            opacity: root.filterText ? 1 : 0.78
             font.family: Style.font.menuFamily
             font.pixelSize: Style.font.heading
             elide: Text.ElideRight
@@ -360,6 +374,15 @@ Item {
               width: root.cellWidth
               height: root.cellHeight
 
+              Rectangle {
+                anchors.fill: parent
+                anchors.margins: root.cellGutter
+                radius: Math.max(Style.cornerRadius, Style.space(14))
+                visible: cell.selected
+                color: Util.alpha(Commons.Color.menu.text, 0.065)
+                border.color: Util.alpha(Commons.Color.accent, 0.45)
+              }
+
               Image {
                 id: icon
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -376,26 +399,18 @@ Item {
                 mipmap: true
               }
 
-              // The selection marks the app's name, not the whole cell.
-              Rectangle {
-                anchors.centerIn: label
-                width: Math.min(cell.width - root.cellGutter * 2, label.contentWidth + Style.spacing.md * 2)
-                height: label.contentHeight + Style.spacing.xs * 2
-                radius: Style.cornerRadius
-                color: cell.selected ? Commons.Color.menu.selectedBackground : "transparent"
-              }
-
               Text {
                 id: label
                 anchors.top: icon.bottom
                 anchors.topMargin: Style.spacing.md
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width - (root.cellGutter + Style.spacing.md) * 2
+                width: parent.width - (root.cellGutter + Style.spacing.xs) * 2
                 textFormat: Text.PlainText
                 text: root.appLibrary ? root.appLibrary.entryName(cell.modelData) : ""
-                color: cell.selected ? Commons.Color.menu.selectedText : Commons.Color.menu.text
+                color: Commons.Color.menu.text
+                font.weight: cell.selected ? Font.DemiBold : Font.Normal
                 font.family: Style.font.menuFamily
-                font.pixelSize: Style.font.body
+                font.pixelSize: labelMetrics.advanceWidth(text) > width * 1.75 ? Style.font.caption : Style.font.body
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignTop
                 wrapMode: Text.Wrap
@@ -413,7 +428,7 @@ Item {
                 textFormat: Text.PlainText
                 text: root.appLibrary ? root.appLibrary.version(cell.modelData) : ""
                 color: Commons.Color.menu.text
-                opacity: 0.58
+                opacity: 0.76
                 font.family: Style.font.menuFamily
                 font.pixelSize: Style.font.caption
                 horizontalAlignment: Text.AlignHCenter

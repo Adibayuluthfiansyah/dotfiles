@@ -44,17 +44,17 @@ local function frame()
     local ratio = (luma(c) + .05) / ground
     if math.max(ratio, 1 / ratio) >= 4 then accent = c; break end
   end
-  local glint = mix(accent, white, light and .07 or .36)
-  local edge = mix(bg, accent, light and .66 or .52)
+  local glint = mix(accent, white, light and .045 or .23)
+  local edge = mix(bg, accent, light and .70 or .60)
   local shade = mix(black, accent, .09)
   return {
     active = { colors = {
       rgba(accent, 216), rgba(glint, 255), rgba(accent, 222),
       rgba(edge, 196), rgba(edge, 205), rgba(accent, 218),
     }, angle = 45 },
-    inactive = rgba(mix(bg, fg, light and .36 or .30), 161),
-    glow = rgba(accent, light and 24 or 43),
-    shadow = rgba(shade, light and 88 or 158),
+    inactive = rgba(mix(bg, fg, light and .39 or .34), 161),
+    glow = rgba(accent, light and 21 or 35),
+    shadow = rgba(shade, light and 78 or 138),
     ambient = rgba(black, light and 35 or 66),
   }
 end
@@ -79,8 +79,8 @@ M.profiles = {
     rounding = 13,
     rounding_power = 3.0,
     shadow_offset = "0 5",
-    border_speed = 2.1,
-    borderangle_speed = 12.0,
+    border_speed = 2.4,
+    borderangle_speed = 16.0,
     borderangle_style = "once",
     borderangle_curve = "rimSweep",
     glow_speed = 2.4,
@@ -384,14 +384,14 @@ function M.apply(profile_name)
       for i, gradient in ipairs(steps) do
         hl.timer(function()
           hl.config({general = {col = {active_border = gradient}}})
-        end, {timeout = 185 * i, type = "oneshot"})
+        end, {timeout = 400 * i, type = "oneshot"})
       end
     end
 
     hl.on("window.active", function()
       -- One clock for all windows. Focus changes cannot restart the sweep.
       if timer then return end
-      timer = hl.timer(sweep, {timeout = 30000, type = "repeat"})
+      timer = hl.timer(sweep, {timeout = 15000, type = "repeat"})
       sweep()
     end)
   end

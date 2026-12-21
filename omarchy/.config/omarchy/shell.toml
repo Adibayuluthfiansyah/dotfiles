@@ -10,3 +10,9 @@ base-size = 12
 hover-cursor-fill-alpha = 0.10
 selected-border-width = 1
 selected-border-alpha = 0.15
+
+# Keep the native lock view, theme colors and authentication flow.
+[lock]
+background-alpha = 0.93
+border-width = 1
+border-alpha = 0.86

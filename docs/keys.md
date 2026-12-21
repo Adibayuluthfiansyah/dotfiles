@@ -2,7 +2,9 @@
 
 The US layout swaps physical Alt and Super with `altwin:swap_alt_win`. Names below describe the logical modifiers. S = Super, C = Ctrl, A = Alt, ⇧ = Shift. A digit row is 1 through 9 followed by 0 for workspace 10.
 
-The four personal binding files register 109 actions. The count includes the submap and the clipboard action registered with Omarchy's helper.
+The four personal binding files register 111 shortcuts, including the submap and clipboard manager. A+Tab and A+⇧+Tab each use two actions to coordinate focus and stacking order.
+
+Press the physical Windows key with Tab to cycle windows. Add Shift to go backwards. Keep the Windows key down after pressing Tab to show the switcher.
 
 ## Applications and panels
 

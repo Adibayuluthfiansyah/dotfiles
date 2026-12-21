@@ -1,5 +1,7 @@
-# ~/.config/bat/config — Obsidian Monokai
---theme="Monokai Extended"
+# Direct invocations use terminal detection. Fish also handles piped previews.
+--theme="auto"
+--theme-dark="ansi"
+--theme-light="GitHub"
 --style="numbers,changes,header"
 --italic-text=always
 --paging=auto

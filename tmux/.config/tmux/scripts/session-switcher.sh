@@ -21,21 +21,21 @@ if [ "${1:-}" = "--preview" ]; then
 
   if [ "$kind" = "S" ]; then
     sess="$label"
-    printf '\033[1;38;2;127;201;196m  TMUX SESSION\033[0m  \033[1;38;2;224;239;236m%s\033[0m\n' "$sess"
-    printf '\033[38;2;82;112;116m%s\033[0m\n' "$dir"
-    printf '\033[38;2;43;69;75m────────────────────────────────────────\033[0m\n'
+    printf '\033[1;36m  TMUX SESSION\033[0m  \033[1;39m%s\033[0m\n' "$sess"
+    printf '\033[39m%s\033[0m\n' "$dir"
+    printf '\033[2;39m────────────────────────────────────────\033[0m\n'
     "${TMUX_BIN[@]}" list-windows -t "=${sess}" -F '  #{?window_active,◆,·} #{window_index}: #{window_name} (#{pane_current_command})' 2>/dev/null | head -n 12 || true
     printf '\n'
   else
-    printf '\033[1;38;2;169;220;118m󰉋  PROJECT\033[0m  \033[1;38;2;224;239;236m%s\033[0m\n' "$label"
-    printf '\033[38;2;82;112;116m%s\033[0m\n' "$dir"
-    printf '\033[38;2;43;69;75m────────────────────────────────────────\033[0m\n'
+    printf '\033[1;34m󰉋  PROJECT\033[0m  \033[1;39m%s\033[0m\n' "$label"
+    printf '\033[39m%s\033[0m\n' "$dir"
+    printf '\033[2;39m────────────────────────────────────────\033[0m\n'
   fi
 
   if [ -d "$dir" ]; then
     if git -C "$dir" --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 2>&1; then
       branch="$(git -C "$dir" --no-optional-locks rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'detached')"
-      printf '\033[38;2;127;201;196m %s\033[0m\n' "$branch"
+      printf '\033[36m %s\033[0m\n' "$branch"
       git -C "$dir" --no-optional-locks status -sb 2>/dev/null | sed -n '2,12p' || true
       printf '\n'
     fi
@@ -45,7 +45,7 @@ if [ "${1:-}" = "--preview" ]; then
       ls -la -- "$dir" 2>/dev/null | head -n 30 || true
     fi
   else
-    printf '\033[38;2;255;97;136m  [directory not found]\033[0m\n'
+    printf '\033[31m  [directory not found]\033[0m\n'
   fi
   exit 0
 fi
@@ -77,6 +77,12 @@ if [ -z "$candidates" ]; then
   exit 0
 fi
 
+# A Tmux server may have started before the interactive Fish session.
+palette="$HOME/.local/state/morn1ngst4r/devkit/fzf"
+if [[ -z ${FZF_DEFAULT_OPTS_FILE:-} && -r $palette ]]; then
+  export FZF_DEFAULT_OPTS_FILE="$palette"
+fi
+
 self_path="$(readlink -f -- "$0")"
 
 choice="$(
@@ -92,10 +98,9 @@ choice="$(
     --scrollbar='│' \
     --with-shell='sh -c' \
     --bind='ctrl-/:toggle-preview' \
-    --color='bg+:#0F2129,bg:-1,spinner:#7FC9C4,hl:#A9DC76,fg:#C8DCDA,header:#527074,info:#E5B567,pointer:#7FC9C4,marker:#A9DC76,fg+:#E0EFEC,prompt:#7FC9C4,hl+:#A9DC76,border:#2B454B,gutter:-1,query:#E0EFEC,separator:#1E353B,label:#B5DFDC' \
     --delimiter=$'\t' \
     --with-nth=4 \
-    --header='Enter attach/switch · Ctrl+/ preview · Esc cancel' \
+    --header='Enter open · Ctrl+/ preview · Esc back' \
     --preview-window='right:52%:border-left:wrap' \
     --preview "'$self_path' --preview {1} {2} {3}" || true
 )"

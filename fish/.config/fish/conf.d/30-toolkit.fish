@@ -2,6 +2,19 @@
 # Scoped strictly to interactive Fish shells; non-interactive scripts, AGY, Codex, and UWSM stay untouched.
 status is-interactive; or return
 
+# The theme hook rewrites these files atomically. Respect explicit user overrides.
+set -l devkit "$HOME/.local/state/morn1ngst4r/devkit"
+if not set -q FZF_DEFAULT_OPTS_FILE; and test -r "$devkit/fzf"
+    set -gx FZF_DEFAULT_OPTS_FILE "$devkit/fzf"
+end
+set -l lg "$HOME/.config/lazygit/config.yml"
+if test -n "$XDG_CONFIG_HOME"
+    set lg "$XDG_CONFIG_HOME/lazygit/config.yml"
+end
+if not set -q LG_CONFIG_FILE; and not set -q CONFIG_DIR; and test -r "$lg"; and test -r "$devkit/lazygit.yml"
+    set -gx LG_CONFIG_FILE "$lg,$devkit/lazygit.yml"
+end
+
 # Interactive editor & Bat / Man-page integration
 if type -q nvim
     set -gx EDITOR nvim
@@ -9,7 +22,16 @@ if type -q nvim
 end
 
 if type -q bat
-    set -gx BAT_THEME "Monokai Extended"
+    # Bat previews are piped, so terminal background detection is unreliable.
+    function __m1_bat_theme --on-variable __m1_syntax_palette
+        set -l mode "$HOME/.local/state/morn1ngst4r/devkit/bat-theme"
+        if test -r "$mode"; and read -l value < "$mode"; and test "$value" = GitHub
+            set -gx BAT_THEME GitHub
+        else
+            set -gx BAT_THEME ansi
+        end
+    end
+    __m1_bat_theme
     set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
     set -gx MANROFFOPT "-c"
 end
@@ -33,11 +55,7 @@ if type -q fzf
 --separator='─' \
 --scrollbar='│' \
 --with-shell='sh -c' \
---bind='ctrl-/:toggle-preview' \
---color=bg+:#0F2129,bg:-1,spinner:#7FC9C4,hl:#A9DC76 \
---color=fg:#C8DCDA,header:#527074,info:#E5B567,pointer:#7FC9C4 \
---color=marker:#A9DC76,fg+:#E0EFEC,prompt:#7FC9C4,hl+:#A9DC76 \
---color=border:#2B454B,gutter:-1,query:#E0EFEC,separator:#1E353B,label:#B5DFDC"
+--bind='ctrl-/:toggle-preview'"
 
     # File picker (Ctrl+T): bounded Bat preview with sensitive-file guard
     set -gx FZF_CTRL_T_OPTS "\
