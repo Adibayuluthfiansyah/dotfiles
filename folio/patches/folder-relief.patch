@@ -1,0 +1,123 @@
+--- a/src/FileTile.qml
++++ b/src/FileTile.qml
+@@ -81,7 +81,8 @@
+ 
+             Loader {
+                 anchors.fill: parent
+-                sourceComponent: tile.isDir ? folderArt : tile.kind === "item" ? itemArt : fileArt
++                sourceComponent: tile.isDir ? (typeof chooser !== "undefined" && chooser ? folderArt : reliefArt)
++                    : tile.kind === "item" ? itemArt : fileArt
+             }
+ 
+         }
+@@ -192,6 +193,110 @@
+         }
+     }
+ 
++    // Only the folder painting changes. The chooser retains Folio's original art.
++    Component {
++        id: reliefArt
++
++        Item {
++            id: art
++            property real lift: hover.hovered && !tile.cut ? 1 : 0
++            Behavior on lift { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
++            readonly property bool full: tile.itemCount > 0
++            readonly property color paper: Qt.tint("white", Qt.alpha(theme.accent, 0.06))
++            readonly property color tone: tile.current || tile.dropLit ? theme.accent
++                : Qt.tint(theme.background, Qt.alpha(theme.accent, (theme.light ? 0.53 : 0.69) + lift * 0.14))
++            implicitWidth: 128
++            implicitHeight: 92
++
++            // Fixed 128 × 92 design coordinates. Only the front cover hinges.
++            function tint(c, a) { return Qt.tint(tone, Qt.rgba(c,c,c,a)) }
++            Rectangle {
++                anchors.horizontalCenter: parent.horizontalCenter
++                y: 86; width: 111 - art.lift * 12; height: 6; radius: 3
++                gradient: Gradient {
++                    GradientStop { position: 0; color: "#2e000000" }
++                    GradientStop { position: 1; color: "transparent" }
++                }
++            }
++            Item {
++                anchors.fill: parent
++                transform: Translate { y: -art.lift * 3 }
++                Shape {
++                    anchors.fill: parent
++                    preferredRendererType: Shape.CurveRenderer
++                    ShapePath {
++                        strokeWidth: 1
++                        strokeColor: art.tint(0,.42)
++                        fillGradient: LinearGradient {
++                            x1: 14; y1: 0; x2: 26; y2: 63
++                            GradientStop { position: 0; color: art.tint(1,.36) }
++                            GradientStop { position: .08; color: art.tint(1,.10) }
++                            GradientStop { position: .38; color: art.tint(0,.27) }
++                            GradientStop { position: 1; color: art.tint(0,.54) }
++                        }
++                        PathSvg { path: "M 5,78 V 11 Q 5,4 12,4 H 43 Q 47,4 50,7 L 55,12 Q 58,15 62,15 H 115 Q 123,15 123,23 V 78 Q 123,87 114,87 H 14 Q 5,87 5,78 Z" }
++                    }
++                }
++                Rectangle { x: 11; y: 5; width: 32; height: 1; radius: .5; color: "#65ffffff" }
++                Item {
++                    visible: art.full
++                    x: 11; y: 20 - art.lift * 5; width: 106; height: 56
++                    Rectangle {
++                        anchors.fill: parent; radius: 4; rotation: -1.8 * art.lift
++                        color: Qt.darker(art.paper,1.13)
++                        border.color: "#27000000"
++                    }
++                    Rectangle {
++                        y: 4; x: -1; width: 108; height: 52; radius: 4
++                        gradient: Gradient {
++                            GradientStop { position: 0; color: art.paper }
++                            GradientStop { position: .36; color: Qt.darker(art.paper,1.35) }
++                        }
++                        border.color: "#35ffffff"
++                        Rectangle { x: 8; y: 7; width: 31; height: 1.5; radius: .75; color: "#42232a31" }
++                        Rectangle { x: 8; y: 11; width: 51; height: 1.5; radius: .75; color: "#27232a31" }
++                    }
++                }
++                Rectangle {
++                    x: 6; y: 31 + art.lift * 9; width: 116; height: 53 - art.lift * 9
++                    color: "#48000000"; radius: 6
++                }
++                Item {
++                    x: 3; y: 31; width: 122; height: 57
++                    transform: Rotation {
++                        origin.x: 61; origin.y: 57
++                        axis.x: 1; axis.y: 0; axis.z: 0
++                        angle: -7 - art.lift * 27
++                    }
++                    Rectangle { anchors.fill: parent; anchors.topMargin: 2; radius: 8; color: art.tint(0,.36) }
++                    Rectangle {
++                        anchors.fill: parent; anchors.bottomMargin: 1.5
++                        radius: 7
++                        gradient: Gradient {
++                            GradientStop { position: 0; color: art.tint(1,.34) }
++                            GradientStop { position: .05; color: art.tint(1,.18) }
++                            GradientStop { position: .28; color: art.tint(1,.08) }
++                            GradientStop { position: .78; color: art.tone }
++                            GradientStop { position: 1; color: art.tint(0,.15) }
++                        }
++                        border.width: tile.dropLit ? 2.5 : tile.current ? 1.5 : 1
++                        border.color: tile.dropLit || tile.current
++                            ? Qt.tint(theme.accent, Qt.alpha(theme.brightForeground, tile.dropLit ? 0.78 : 0.51))
++                            : tile.cursor ? theme.accent : "#36ffffff"
++                        Rectangle {
++                            x: 7; y: 1; width: 99; height: 1; radius: 0.5
++                            gradient: Gradient {
++                                orientation: Gradient.Horizontal
++                                GradientStop { position: 0; color: "#64ffffff" }
++                                GradientStop { position: 1; color: "#00ffffff" }
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++
+     // A folder's outline: a card with a tab on its top left edge, drawn as
+     // one silhouette, its corners rounded by `r`.
+     function folderPath(r) {

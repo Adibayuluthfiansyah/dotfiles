@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -u
+dir=${0%/*}
+case ${1-} in
+    chooser|preview|--file-manager-service) exec /usr/bin/folio "$@" ;;
+esac
+if [[ -x $dir/folio && -r $dir/packages ]] &&
+   current=$(pacman -Q folio qt6-base qt6-declarative 2>/dev/null) &&
+   [[ $current == "$(<"$dir/packages")" ]] &&
+   (cd "$dir" && sha256sum --quiet -c SHA256SUMS 2>/dev/null); then
+    exec "$dir/folio" "$@"
+fi
+exec /usr/bin/folio "$@"
