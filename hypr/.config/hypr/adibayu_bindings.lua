@@ -16,7 +16,7 @@ hl.bind("SUPER + RETURN", hl.dsp.exec_cmd(terminal .. " --working-directory \"$(
 hl.bind("SUPER + ALT + RETURN", hl.dsp.exec_cmd(terminal .. " --class kitty-float"), { description = "kitty-float" })
 hl.bind("SUPER + SHIFT + RETURN", hl.dsp.exec_cmd(terminal2 .. " --working-directory \"$(omarchy-cmd-terminal-cwd)\""), { description = "alacritty" })
 
-hl.bind("SUPER + E", hl.dsp.exec_cmd("uwsm app -- folio"), { description = "File manager" })
+hl.bind("SUPER + E", hl.dsp.exec_cmd("uwsm app -- folio.desktop"), { description = "File manager" })
 -- thunar NOT INSTALLED on Quattro (retired); bind kept for reference:
 -- hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd("uwsm app -- thunar"), { description = "File manager" })
 hl.bind("SUPER + B", hl.dsp.exec_cmd(browser), { description = "Browser" })

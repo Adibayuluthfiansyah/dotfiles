@@ -11,37 +11,37 @@
   "modules": [
     {
       "type": "custom",
-      "format": "\u001b[1;38;2;246;244;240mM O R N 1 N G S T 4 R\u001b[0m"
+      "format": "\u001b[1;38;2;246;246;244mM O R N 1 N G S T 4 R\u001b[0m"
     },
     {
       "type": "os",
-      "key": "\u001b[38;2;220;172;142mSystem  \u001b[0m",
-      "format": "\u001b[38;2;228;221;207m{name}\u001b[0m"
+      "key": "\u001b[38;2;236;156;134mSystem  \u001b[0m",
+      "format": "\u001b[38;2;228;227;221m{name}\u001b[0m"
     },
     {
       "type": "kernel",
-      "key": "\u001b[38;2;220;172;142mKernel  \u001b[0m",
-      "format": "\u001b[38;2;228;221;207m{2}\u001b[0m"
+      "key": "\u001b[38;2;236;156;134mKernel  \u001b[0m",
+      "format": "\u001b[38;2;228;227;221m{2}\u001b[0m"
     },
     {
       "type": "wm",
-      "key": "\u001b[38;2;220;172;142mDesktop \u001b[0m",
-      "format": "\u001b[38;2;228;221;207m{2}\u001b[0m"
+      "key": "\u001b[38;2;236;156;134mDesktop \u001b[0m",
+      "format": "\u001b[38;2;228;227;221m{2}\u001b[0m"
     },
     {
       "type": "shell",
-      "key": "\u001b[38;2;220;172;142mShell   \u001b[0m",
-      "format": "\u001b[38;2;228;221;207m{1} {4}\u001b[0m"
+      "key": "\u001b[38;2;236;156;134mShell   \u001b[0m",
+      "format": "\u001b[38;2;228;227;221m{1} {4}\u001b[0m"
     },
     {
       "type": "memory",
-      "key": "\u001b[38;2;220;172;142mMemory  \u001b[0m",
-      "format": "\u001b[38;2;228;221;207m{used} / {total}\u001b[0m  \u001b[1;38;2;213;126;82m{percentage>4}\u001b[0m"
+      "key": "\u001b[38;2;236;156;134mMemory  \u001b[0m",
+      "format": "\u001b[38;2;228;227;221m{used} / {total}\u001b[0m  \u001b[1;38;2;243;91;54m{percentage>4}\u001b[0m"
     },
     {
       "type": "uptime",
-      "key": "\u001b[38;2;220;172;142mUptime  \u001b[0m",
-      "format": "\u001b[38;2;228;221;207m{formatted}\u001b[0m"
+      "key": "\u001b[38;2;236;156;134mUptime  \u001b[0m",
+      "format": "\u001b[38;2;228;227;221m{formatted}\u001b[0m"
     }
   ]
 }
