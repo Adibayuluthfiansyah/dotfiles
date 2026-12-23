@@ -13,7 +13,7 @@ PanelKeyCatcher {
   readonly property var audio: host.audio
   readonly property color paper: Commons.Color.popups.background
   readonly property color ink: Commons.Color.popups.text
-  readonly property color surface: Qt.tint(paper, Util.alpha(ink, 0.055))
+  readonly property color surface: Qt.tint(paper, Util.alpha(ink, 0.043))
   readonly property color secondary: Qt.tint(surface, Util.alpha(ink, 0.76))
   readonly property color accent: {
     const base = Commons.Color.accent
@@ -55,7 +55,29 @@ PanelKeyCatcher {
   component Plate: Rectangle {
     radius: Style.space(15)
     color: view.surface
-    border.color: Util.alpha(view.ink, .085)
+    border.width: 1
+    border.color: Util.alpha(view.ink, .075)
+    Rectangle {
+      anchors.fill: parent
+      radius: parent.radius
+      gradient: Gradient {
+        GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Util.luminance(view.paper) < 0.179 ? 0.05 : 0.26) }
+        GradientStop { position: 0.35; color: "transparent" }
+        GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, Util.luminance(view.paper) < 0.179 ? 0.12 : 0.03) }
+      }
+    }
+    Rectangle {
+      x: parent.radius
+      y: 1
+      width: Math.max(0, parent.width - parent.radius * 2)
+      height: 1
+      gradient: Gradient {
+        orientation: Gradient.Horizontal
+        GradientStop { position: 0; color: "transparent" }
+        GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, Util.luminance(view.paper) < 0.179 ? 0.16 : 0.56) }
+        GradientStop { position: 1; color: "transparent" }
+      }
+    }
   }
   component Action: Rectangle {
     id: action
@@ -68,11 +90,13 @@ PanelKeyCatcher {
     implicitHeight: Style.space(34)
     implicitWidth: implicitHeight
     radius: tile ? Style.space(15) : height / 2
+    scale: mouse.pressed ? 0.975 : 1.0
     color: Qt.tint(tile ? view.surface : "transparent", Util.alpha(view.accent,
-      mouse.pressed ? .24 : mouse.containsMouse || selected ? .13 : emphasized ? .1 : 0))
-    border.color: selected ? view.accent : Util.alpha(view.ink, tile ? .09 : 0)
+      mouse.pressed ? .24 : selected ? .16 : mouse.containsMouse ? .09 : emphasized ? .1 : 0))
+    border.color: selected ? view.accent : Util.alpha(view.ink, tile ? .08 : 0)
     opacity: enabled ? 1 : .38
-    Behavior on color { ColorAnimation { duration: Style.duration(115); easing.type: Easing.OutCubic } }
+    Behavior on color { ColorAnimation { duration: Style.duration(110); easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: Style.duration(85); easing.type: Easing.OutCubic } }
     Accessible.role: Accessible.Button
     Accessible.name: name
     Accessible.onPressAction: if (enabled) trigger()
@@ -112,7 +136,7 @@ PanelKeyCatcher {
         Label { anchors.centerIn: parent; text: radio.symbol; color: parent.active ? view.accent : view.secondary; font.pixelSize: Style.font.body + 6 }
       }
       ColumnLayout {
-        spacing: Style.space(2)
+        spacing: Style.space(3)
         Layout.fillWidth: true
         Label { Layout.fillWidth: true; text: radio.name; font.weight: Font.DemiBold }
         Label { Layout.fillWidth: true; text: radio.status; color: view.secondary; font.pixelSize: Style.font.bodySmall }
@@ -144,9 +168,10 @@ PanelKeyCatcher {
     }
     Label {
       Layout.preferredWidth: Style.space(41)
+      font.features: { "tnum": 1 }
       horizontalAlignment: Text.AlignRight
       text: slider.enabled ? Math.round(slider.liveValue) + "%" : "—"
-      color: view.secondary
+      color: slider.enabled ? view.ink : view.secondary
     }
   }
 
@@ -161,7 +186,7 @@ PanelKeyCatcher {
         id: power
         name: "Power"
         implicitWidth: powerText.implicitWidth + Style.space(20)
-        Label { id: powerText; anchors.centerIn: parent; text: view.host.powerIcon + "  " + view.host.power + "  "; color: view.accent }
+        Label { id: powerText; anchors.centerIn: parent; text: view.host.powerIcon + "  " + view.host.power + "  "; color: view.secondary }
         onTrigger: view.host.details("power")
       }
     }
@@ -216,9 +241,9 @@ PanelKeyCatcher {
           implicitWidth: Style.space(46)
           implicitHeight: implicitWidth
           radius: Style.space(10)
-          color: Util.alpha(view.accent, .1)
+          color: Util.alpha(view.player ? view.accent : view.ink, view.player ? .1 : .045)
           Layout.rightMargin: Style.space(8)
-          Label { anchors.centerIn: parent; text: "󰝚"; font.pixelSize: Style.font.body + 10; color: view.accent }
+          Label { anchors.centerIn: parent; text: "󰝚"; font.pixelSize: Style.font.body + 10; color: view.player ? view.accent : view.secondary }
           SizedImage {
             anchors.fill: parent
             crop: true

@@ -24,7 +24,7 @@ function _ob_git_fast --argument-names err success warning info
         test $deleted -gt 0; and begin; set_color $err; echo -n " -$deleted"; end
         test $untracked -gt 0; and begin; set_color $info; echo -n " ?$untracked"; end
     else
-        set_color $success; echo -n " $branch"
+        set_color $info; echo -n " "; set_color normal; echo -n "$branch"
     end
 end
 
@@ -99,11 +99,11 @@ function fish_prompt
     _ob_git_fast $err $success $warning $info
     if set -q VIRTUAL_ENV
         set -l venv (string replace -ra '[\x00-\x1f\x7f]' '' -- (path basename -- "$VIRTUAL_ENV"))
-        set_color $info; echo -n "   $venv"
+        set_color $muted; echo -n "   $venv"
     end
     if set -q CMD_DURATION; and test $CMD_DURATION -ge 1000
         set -l secs (math -s1 "$CMD_DURATION / 1000")
-        set_color $muted; echo -n "  󰔟 "$secs"s"
+        set_color $muted; echo -n "  󰔟 "$secs" s"
     end
 
     echo ""

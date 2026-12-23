@@ -1,7 +1,5 @@
--- monitors.lua ← monitors.conf (only 1 active line + GDK_SCALE env)
--- Active config: any monitor → preferred mode, auto position, 1.2x scale.
-hl.env("GDK_SCALE", "auto")
-
+-- monitors.lua — preferred mode, auto position, 1.2x scale.
+-- GDK_SCALE is managed automatically by Omarchy's default/hypr/monitor-settings.lua.
 hl.monitor({
     output   = "",
     mode     = "preferred",

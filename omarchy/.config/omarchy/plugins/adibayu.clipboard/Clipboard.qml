@@ -537,6 +537,28 @@ Item {
       borderSpec: root.borderSpec
       padding: root.contentMargin
 
+      Rectangle {
+        anchors.fill: parent
+        radius: card.radius
+        gradient: Gradient {
+          GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Util.luminance(root.background) < 0.179 ? 0.085 : 0.36) }
+          GradientStop { position: 0.22; color: "transparent" }
+          GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, Util.luminance(root.background) < 0.179 ? 0.14 : 0.04) }
+        }
+      }
+      Rectangle {
+        x: card.radius
+        y: 1
+        width: Math.max(0, card.width - card.radius * 2)
+        height: 1
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+          GradientStop { position: 0; color: "transparent" }
+          GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, Util.luminance(root.background) < 0.179 ? 0.32 : 0.78) }
+          GradientStop { position: 1; color: "transparent" }
+        }
+      }
+
       MouseArea { anchors.fill: parent; onClicked: {} }
 
       Item {
@@ -712,8 +734,10 @@ Item {
                   width: ListView.view.width
                   height: root.rowHeight
                   radius: Math.max(root.cornerRadius, Style.space(14))
-                  color: hasCursor ? root.selectedBackground : "transparent"
-                  border.color: hasCursor ? Util.alpha(root.selectedText, 0.29) : "transparent"
+                  color: hasCursor ? root.selectedBackground : rowHover.hovered ? Util.alpha(root.foreground, .065) : "transparent"
+                  border.color: hasCursor ? Util.alpha(root.selectedText, 0.18) : "transparent"
+                  Behavior on color { ColorAnimation { duration: Style.duration(95); easing.type: Easing.OutCubic } }
+                  Behavior on border.color { ColorAnimation { duration: Style.duration(95); easing.type: Easing.OutCubic } }
 
                   HoverHandler { id: rowHover }
 
@@ -742,7 +766,7 @@ Item {
                       color: parent.parent.hasCursor ? root.selectedText : root.foreground
                       font.family: root.fontFamily
                       font.pixelSize: Style.font.title
-                      opacity: parent.parent.entryType === "image" || parent.parent.entryType === "file" ? 0.72 : 1.0
+                      opacity: !row.hasCursor && (row.entryType === "image" || row.entryType === "file") ? 0.8 : 1.0
                       elide: Text.ElideRight
                       wrapMode: Text.NoWrap
                       verticalAlignment: Text.AlignVCenter
@@ -787,6 +811,12 @@ Item {
               height: parent.height
               clip: true
 
+              Rectangle {
+                anchors.fill: parent
+                visible: displayModel.count > 0
+                color: Util.alpha(root.foreground, .035)
+              }
+
               property var activeRow: displayModel.count > 0 && root.selectedIndex >= 0 && root.selectedIndex < displayModel.count ? displayModel.get(root.selectedIndex) : null
               readonly property bool hasPreviewImage: activeRow !== null && activeRow.previewImage.length > 0
 
@@ -796,7 +826,7 @@ Item {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 width: Style.normalBorderWidth
-                color: Util.alpha(root.foreground, 0.16)
+                color: Util.alpha(root.foreground, 0.18)
               }
 
               Flickable {
@@ -827,7 +857,8 @@ Item {
                   color: root.foreground
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.title
-                  wrapMode: Text.WrapAnywhere
+                  lineHeight: 1.12
+                  wrapMode: Text.Wrap
                   onTextChanged: previewFlick.contentY = 0
                 }
               }

@@ -21,44 +21,68 @@ pcall(loadPinnedGlass)
 if hl.plugin.hyprglass then
     local hg = hl.plugin.hyprglass
 
+    local function readGlassTheme()
+        local palette = {}
+        local f = io.open((os.getenv("HOME") or "") .. "/.local/state/omarchy/current/theme/colors.toml", "r")
+        if f then
+            for line in f:lines() do
+                local key, val = line:match([=[^%s*([%w_]+)%s*=%s*["']#?([%w]+)["']]=])
+                if key then palette[key] = val end
+            end
+            f:close()
+        end
+        local bg = palette.background or palette.color0 or "161616"
+        if not bg:match("^%x%x%x%x%x%x$") then bg = "161616" end
+        local rgb = tonumber(bg, 16)
+        local mode = (palette.mode == "light" or palette.theme_type == "light") and "light" or "dark"
+        return {
+            mode = mode,
+            window_tint = rgb * 256 + 0x14,
+            bar_tint = rgb * 256 + 0x08,
+        }
+    end
+
+    local glass = readGlassTheme()
+
     hg.config({
-        default_theme = "dark",
+        default_theme = glass.mode,
         default_preset = "macglass",
         manage_window_blur = true,
 
         layers = { enabled = true },
     })
 
-    -- preset = name:macglass, glass_opacity:0.78, blur_strength:1.3, blur_iterations:3
-    -- preset = name:macglass:dark, refraction_strength:0.45, ... (:dark → nested table)
+    local mac_variant = {
+        refraction_strength = 0.42,
+        chromatic_aberration = 0.14,
+        fresnel_strength = 0.52,
+        specular_strength = 0.68,
+        edge_thickness = 0.072,
+        brightness = glass.mode == "light" and 1.02 or 0.88,
+        tint_color = glass.window_tint,
+    }
     hg.preset("macglass", {
-        glass_opacity = 0.78,
-        blur_strength = 1.3,
+        glass_opacity = 0.82,
+        blur_strength = 1.25,
         blur_iterations = 3,
-        dark = {
-            refraction_strength = 0.45,
-            chromatic_aberration = 0.28,
-            fresnel_strength = 0.45,
-            specular_strength = 0.6,
-            edge_thickness = 0.06,
-            brightness = 0.86,
-            tint_color = 0x22334415,
-        },
+        dark = mac_variant,
+        light = mac_variant,
     })
 
-    -- preset = name:waybar_glass, ... / name:waybar_glass:dark, ...
+    local bar_variant = {
+        refraction_strength = 0.15,
+        chromatic_aberration = 0.1,
+        fresnel_strength = 0.15,
+        specular_strength = 0.25,
+        brightness = 0.98,
+        tint_color = glass.bar_tint,
+    }
     hg.preset("waybar_glass", {
         glass_opacity = 0.88,
         blur_strength = 0.5,
         blur_iterations = 2,
-        dark = {
-            refraction_strength = 0.15,
-            chromatic_aberration = 0.1,
-            fresnel_strength = 0.15,
-            specular_strength = 0.25,
-            brightness = 0.98,
-            tint_color = 0x22334408,
-        },
+        dark = bar_variant,
+        light = bar_variant,
     })
 
     hg.layer("omarchy-bar", { preset = "waybar_glass", mask_threshold = 0.005 })

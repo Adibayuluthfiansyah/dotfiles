@@ -71,7 +71,7 @@ for _, chord in ipairs({"CTRL O", "CTRL ALT Left", "CTRL ALT Right", "CTRL SHIFT
     assert(not map[key(chord)])
 end
 assert(map[key("SUPER ALT V")].panel == "omarchy.clipboard")
-assert(map[key("SUPER E")][2] == "uwsm app -- folio")
+assert(map[key("SUPER E")][2] == "uwsm app -- folio.desktop")
 assert(map[key("SUPER ALT B")][2] == "firefox --private-window")
 local toggle = map[key("SUPER T")]
 toggle()

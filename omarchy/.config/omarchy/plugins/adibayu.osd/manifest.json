@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "adibayu.osd",
+  "name": "Liquid OSD",
+  "version": "1.1.0",
+  "author": "Omarchy, adibayu",
+  "description": "Tahoe Liquid Glass volume, brightness, microphone, and status overlays.",
+  "kinds": [
+    "panel"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "panel": "Osd.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.osd"
+  }
+}

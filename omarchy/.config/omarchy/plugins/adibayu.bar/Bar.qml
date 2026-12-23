@@ -1432,29 +1432,39 @@ Item {
           readonly property color bgBase: hbarWrapper.bgBase
           readonly property bool isDarkSurface: hbarWrapper.isDarkSurface
 
-          // 1. Understated vertical glass refraction (gentle top crystal sheen -> clear core -> soft lower depth).
+          // 1. Convex Tahoe Liquid Glass vertical optics (crisp top crown -> clear optical core -> subtle lower depth & bounce).
           Rectangle {
             anchors.fill: parent
             radius: hbarWrapper.pillRadius
             visible: !root.transparent
             gradient: Gradient {
-              GradientStop { position: 0.0;  color: Qt.rgba(1, 1, 1, hbar.isDarkSurface ? 0.105 : 0.37) }
-              GradientStop { position: 0.18; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.04 : 0.14) }
-              GradientStop { position: 0.50; color: "transparent" }
-              GradientStop { position: 0.84; color: Qt.rgba(0, 0, 0, hbar.isDarkSurface ? 0.05 : 0.015) }
-              GradientStop { position: 1.0;  color: Qt.rgba(0, 0, 0, hbar.isDarkSurface ? 0.16 : 0.055) }
+              GradientStop { position: 0.0;  color: Qt.rgba(1, 1, 1, hbar.isDarkSurface ? 0.105 : 0.40) }
+              GradientStop { position: 0.14; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.041 : 0.125) }
+              GradientStop { position: 0.46; color: "transparent" }
+              GradientStop { position: 0.82; color: Qt.rgba(0, 0, 0, hbar.isDarkSurface ? 0.08 : 0.025) }
+              GradientStop { position: 0.96; color: Qt.rgba(0, 0, 0, hbar.isDarkSurface ? 0.20 : 0.07) }
+              GradientStop { position: 1.0;  color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, hbar.isDarkSurface ? 0.07 : 0.05) }
             }
           }
-          // 2. Single unified 1px Fresnel glass rim defining the capsule cleanly without heavy chrome.
+          // 2. Outer 1px Fresnel glass rim + 1px inset inner refractive bevel (optical thickness).
           Rectangle {
             anchors.fill: parent
             radius: hbarWrapper.pillRadius
             color: "transparent"
             visible: !root.transparent
             border.width: 1
-            border.color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.17) : Qt.rgba(1, 1, 1, 0.58)
+            border.color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.60)
           }
-          // 3. Delicate 1px top-crown specular catch-light (quiet industrial glass edge).
+          Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: Math.max(0, hbarWrapper.pillRadius - 1)
+            color: "transparent"
+            visible: !root.transparent
+            border.width: 1
+            border.color: hbar.isDarkSurface ? Qt.rgba(0, 0, 0, 0.26) : Qt.rgba(0, 0, 0, 0.06)
+          }
+          // 3. Directional 1px top-crown specular catch-light.
           Rectangle {
             x: hbarWrapper.pillRadius
             y: 1
@@ -1464,13 +1474,13 @@ Item {
             gradient: Gradient {
               orientation: Gradient.Horizontal
               GradientStop { position: 0.0;  color: "transparent" }
-              GradientStop { position: 0.18; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.70) }
-              GradientStop { position: 0.34; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(1, 1, 1, 0.80) }
-              GradientStop { position: 0.82; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.34) }
+              GradientStop { position: 0.16; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.78) }
+              GradientStop { position: 0.34; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(1, 1, 1, 0.79) }
+              GradientStop { position: 0.80; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(1, 1, 1, 0.42) }
               GradientStop { position: 1.0;  color: "transparent" }
             }
           }
-          // 4. Subtle lower inner glass catch-light.
+          // 4. Lower inner caustic rim reflection (theme-adaptive).
           Rectangle {
             x: hbarWrapper.pillRadius
             y: parent.height - 2
@@ -1480,14 +1490,31 @@ Item {
             gradient: Gradient {
               orientation: Gradient.Horizontal
               GradientStop { position: 0.0;  color: "transparent" }
-              GradientStop { position: 0.25; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.11 : 0.10) }
-              GradientStop { position: 0.50; color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, hbar.isDarkSurface ? 0.22 : 0.16) }
-              GradientStop { position: 0.75; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.11 : 0.10) }
+              GradientStop { position: 0.22; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.14 : 0.12) }
+              GradientStop { position: 0.50; color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, hbar.isDarkSurface ? 0.28 : 0.20) }
+              GradientStop { position: 0.78; color: Qt.rgba(root.barForeground.r, root.barForeground.g, root.barForeground.b, hbar.isDarkSurface ? 0.14 : 0.12) }
               GradientStop { position: 1.0;  color: "transparent" }
             }
           }
+          // 5. Event-driven pointer-tracked specular sheen along the top glass crown (0 idle CPU).
+          Rectangle {
+            id: barCrownSheen
+            y: 1
+            height: 1
+            width: Math.min(220, Math.max(0, parent.width - hbarWrapper.pillRadius * 2))
+            x: Math.max(hbarWrapper.pillRadius, Math.min(parent.width - hbarWrapper.pillRadius - width, barHoverTracker.point.position.x - width / 2))
+            opacity: barHoverTracker.hovered && !root.transparent && !Style.reduceMotion ? 1 : 0
+            visible: opacity > 0
+            gradient: Gradient {
+              orientation: Gradient.Horizontal
+              GradientStop { position: 0.0; color: "transparent" }
+              GradientStop { position: 0.5; color: hbar.isDarkSurface ? Qt.rgba(1, 1, 1, 0.39) : Qt.rgba(1, 1, 1, 0.81) }
+              GradientStop { position: 1.0; color: "transparent" }
+            }
+            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+          }
           CenterGestureArea { anchors.fill: parent }
-          HoverHandler { onHoveredChanged: root.setCenterSectionHovered(hovered) }
+          HoverHandler { id: barHoverTracker; onHoveredChanged: root.setCenterSectionHovered(hovered) }
           LeftModules {
             id: leftList
             x: hbar.inset
@@ -1496,8 +1523,10 @@ Item {
             Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
           }
           Item {
-              x: hbar.centered ? Math.round((hbar.width - width) / 2) : leftList.x + leftList.width + hbar.inset
-              width: Math.max(0, Math.min(centerRow.implicitWidth, rightList.x - x - hbar.inset))
+              readonly property real leftBound: leftList.x + leftList.width + hbar.inset
+              readonly property real maxSlotWidth: Math.max(0, hbar.centered ? (hbar.width - hbar.flank * 2) : (rightList.x - leftBound - hbar.inset))
+              width: Math.min(centerRow.implicitWidth, maxSlotWidth)
+              x: hbar.centered ? Math.round((hbar.width - width) / 2) : leftBound
               height: parent.height
               readonly property var centerEntries: root.layoutEntries("center")
               readonly property bool hasAnchor: root.entryIndex(centerEntries, root.centerAnchor) !== -1

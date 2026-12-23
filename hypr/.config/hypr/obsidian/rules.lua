@@ -23,7 +23,7 @@ function M.apply(opts)
   -- Browser tetap nyaris solid agar teks web & video tidak pudar
   hl.window_rule({
     name = "obsidian-browsers",
-    match = { class = "^(chromium|firefox|zen|google-chrome)$" },
+    match = { class = "^(chromium|firefox|zen|google-chrome|brave-browser|Brave-browser)$" },
     opacity = "0.99 0.94",
   })
 
@@ -35,7 +35,7 @@ function M.apply(opts)
   -- Webapps & utilities
   hl.window_rule({
     name = "whatsapp-size",
-    match = { class = "^(chrome-web.whatsapp.com__-Default|blueberry.py)$" },
+    match = { class = "^(chrome-web.whatsapp.com__-Default)$" },
     size = "1100 700",
   })
   hl.window_rule({
@@ -50,7 +50,7 @@ function M.apply(opts)
   })
   hl.window_rule({
     name = "insta-float",
-    match = { class = "^(chrome-instagram\\.com__-Default|blueberry.py)$" },
+    match = { class = "^(chrome-instagram\\.com__-Default)$" },
     float = true,
   })
   hl.window_rule({
