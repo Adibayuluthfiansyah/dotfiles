@@ -27,7 +27,7 @@ I use ten global workspaces and named scratchpads. The Solar indicator follows t
 
 A quick Alt + Tab switches windows immediately. Hold Alt after pressing Tab to see the switcher. This layout swaps Alt and Super, so use the physical Windows key for Alt.
 
-Fastfetch displays the Orbit planet where space allows, with memory and root usage shown as percentages alongside the totals. Sunset generates the terminal colors from the Omarchy palette. The desktop keeps Omarchy’s native lock screen and screensaver artwork. The optional Orbit screensaver plugin is disabled independently of Fastfetch.
+Fastfetch uses the Editorial System typography layout alongside the Volumetric Orbit planet, showing live Terminal, Shell, Memory, Root, CPU, and dual-GPU telemetry. Sunset generates the terminal colors from the Omarchy palette. The desktop keeps Omarchy’s native lock screen and screensaver artwork. The optional Orbit screensaver plugin is disabled independently of Fastfetch.
 
 ## Tested environment
 
@@ -64,17 +64,19 @@ stow --no-folding --simulate --verbose --target="$HOME" hypr fish tmux fastfetch
 stow --simulate --verbose --target="$HOME" omarchy
 ```
 
-Follow the [Omarchy linking steps](docs/restore.md#link-the-omarchy-shell) to keep each plugin directory intact. The supplied [shell configuration](omarchy/.config/omarchy/shell.json) uses six [personal plugins](omarchy/.config/omarchy/plugins/).
+Follow the [Omarchy linking steps](docs/restore.md#link-the-omarchy-shell) to keep each plugin directory intact. The supplied [shell configuration](omarchy/.config/omarchy/shell.json) uses eight [personal plugins](omarchy/.config/omarchy/plugins/).
 
 | Surface | Plugin |
 | --- | --- |
-| Floating bar and Solar indicator | `adibayu.bar`, `adibayu.workspaces` |
+| Floating Tahoe glass bar and 3D Solar Lens | `adibayu.bar`, `adibayu.workspaces` |
 | Quick controls | `adibayu.controls` |
 | Dock and app grid | `adibayu.glass-shelf` |
 | Window switcher | `adibayu.switcher` |
 | Clipboard history | `adibayu.clipboard` |
+| Liquid Glass notifications | `adibayu.notifications` |
+| Liquid Glass volume, brightness & mic OSD | `adibayu.osd` |
 
-Keep the stock dock and clipboard plugins disabled while their personal replacements are enabled.
+Keep the stock dock, clipboard, notifications, and OSD plugins disabled while their personal replacements are enabled.
 
 Resolve every conflict first. Linking a package changes live desktop configuration. Treat `templates/`, `tools/`, `archive/` and `waybar/` separately. The native plugin, Olympus, Neovim and personal account settings live outside this repository.
 
@@ -98,14 +100,16 @@ The [full key map](docs/keys.md) includes all personal bindings, scratchpads, ge
 
 ## Checks
 
-Run the offline tests from the repository root with Lua and Python 3.
+Run the read-only health check or individual offline tests from the repository root.
 
 ```bash
+./tests/health-check.sh
 lua tests/bindings.lua
+lua tests/obsidian.lua
 python3 -B tests/move-workspace.py
 ```
 
-The binding test checks 111 personal shortcuts, including the action order for both Alt + Tab combinations. The workspace test uses a mock Hyprland socket client. See the [shell checks](docs/restore.md#check-the-shell-plugins) for live verification.
+The binding test checks 111 personal shortcuts, including the action order for both Alt + Tab combinations. `tests/obsidian.lua` verifies monitor/env hygiene, dynamic theme resolution across all three profiles (`cinematic`, `balanced`, `lightweight`), browser opacity rules, layer blur rules, and missing/malformed/light palette fallbacks. The workspace test uses a mock Hyprland socket client. See the [shell checks](docs/restore.md#check-the-shell-plugins) for live verification.
 
 ## Maintenance and privacy
 

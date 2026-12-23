@@ -19,61 +19,63 @@
       "format": "\u001b[1;@ink@mM O R N 1 N G S T 4 R\u001b[0m"
     },
     {
-      "type": "custom",
-      "format": " "
+      "type": "title",
+      "key": "\u001b[@accent@m●\u001b[0m",
+      "format": "\u001b[@quiet@m{1}@{2}\u001b[0m"
     },
     {
       "type": "os",
-      "key": "\u001b[@label@mSystem  \u001b[0m",
-      "format": "\u001b[@fg@m{name<37}\u001b[0m"
+      "key": "\u001b[@accent@m󰣇 \u001b[@label@mSystem   \u001b[0m",
+      "format": "\u001b[@fg@m{name}\u001b[0m"
     },
     {
       "type": "kernel",
-      "key": "\u001b[@label@mKernel  \u001b[0m",
-      "format": "\u001b[@fg@m{2<37}\u001b[0m"
+      "key": "\u001b[@accent@m󰌽 \u001b[@label@mKernel   \u001b[0m",
+      "format": "\u001b[@fg@m{2}\u001b[0m"
     },
     {
       "type": "wm",
-      "key": "\u001b[@label@mDesktop \u001b[0m",
-      "format": "\u001b[@fg@m{2<37}\u001b[0m"
+      "key": "\u001b[@accent@m󰖲 \u001b[@label@mWM       \u001b[0m",
+      "format": "\u001b[@fg@m{2}\u001b[0m"
+    },
+    {
+      "type": "terminal",
+      "key": "\u001b[@accent@m󰆍 \u001b[@label@mTerminal \u001b[0m",
+      "format": "\u001b[@fg@m{pretty-name}\u001b[0m"
     },
     {
       "type": "shell",
-      "key": "\u001b[@label@mShell   \u001b[0m",
-      "format": "\u001b[@fg@m{1<5}{4<32}\u001b[0m"
+      "key": "\u001b[@accent@m󰞷 \u001b[@label@mShell    \u001b[0m",
+      "format": "\u001b[@fg@m{pretty-name} \u001b[@quiet@m{version}\u001b[0m"
     },
     {
       "type": "uptime",
-      "key": "\u001b[@label@mUptime  \u001b[0m",
-      "format": "\u001b[@fg@m{formatted<37}\u001b[0m"
+      "key": "\u001b[@accent@m󰅐 \u001b[@label@mUptime   \u001b[0m",
+      "format": "\u001b[@fg@m{formatted}\u001b[0m"
     },
     {
       "type": "custom",
-      "format": " "
-    },
-    {
-      "type": "custom",
-      "format": "\u001b[@edge@m\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u001b[0m"
+      "format": "\u001b[@quiet@mHARDWARE \u001b[@edge@m───────────────────────────────\u001b[0m"
     },
     {
       "type": "memory",
-      "key": "\u001b[@label@mMemory  \u001b[0m",
-      "format": "\u001b[@fg@m{used>10} / {total<13} \u001b[1;@accent@m{percentage>4}\u001b[0m      "
+      "key": "\u001b[@accent@m󰍛 \u001b[@label@mMemory   \u001b[0m",
+      "format": "\u001b[@fg@m{used<10} \u001b[@quiet@m/\u001b[@fg@m {total<10} \u001b[1;@accent@m{percentage>4}\u001b[0m"
     },
     {
       "type": "disk",
-      "key": "\u001b[@label@mRoot    \u001b[0m",
-      "format": "\u001b[@fg@m{size-used>10} / {size-total<13} \u001b[1;@accent@m{size-percentage>4}\u001b[0m      ",
+      "key": "\u001b[@accent@m󰋊 \u001b[@label@mRoot     \u001b[0m",
+      "format": "\u001b[@fg@m{size-used<10} \u001b[@quiet@m/\u001b[@fg@m {size-total<10} \u001b[1;@accent@m{size-percentage>4}\u001b[0m",
       "folders": "/"
     },
     {
       "type": "cpu",
-      "key": "\u001b[@label@mCPU     \u001b[0m",
-      "format": "\u001b[@fg@m{name<37}\u001b[0m"
+      "key": "\u001b[@accent@m󰻠 \u001b[@label@mCPU      \u001b[0m",
+      "format": "\u001b[@fg@m{name}\u001b[0m"
     },
     {
       "type": "gpu",
-      "key": "\u001b[@label@mGPU     \u001b[0m",
+      "key": "\u001b[@accent@m󰢮 \u001b[@label@mGPU      \u001b[0m",
       "format": "\u001b[@fg@m{name}\u001b[0m"
     }
   ]

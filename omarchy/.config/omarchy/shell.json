@@ -83,9 +83,6 @@
           "id": "omarchy.network"
         },
         {
-          "id": "omarchy.mv7plus"
-        },
-        {
           "id": "omarchy.audio"
         },
         {
@@ -119,15 +116,25 @@
     },
     {
       "id": "adibayu.clipboard"
+    },
+    {
+      "id": "adibayu.notifications"
+    },
+    {
+      "id": "adibayu.osd"
     }
   ],
   "disabledPlugins": [
     "omarchy.dock",
-    "omarchy.clipboard"
+    "omarchy.clipboard",
+    "omarchy.notifications",
+    "omarchy.osd"
   ],
   "cloneSourceRestores": [
     "adibayu.glass-shelf",
-    "adibayu.clipboard"
+    "adibayu.clipboard",
+    "adibayu.notifications",
+    "adibayu.osd"
   ],
   "version": 1
 }

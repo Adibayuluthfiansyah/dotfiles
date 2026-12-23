@@ -450,35 +450,44 @@ PanelWindow {
     radius: Math.min(width, height) / 2
     color: "transparent"
 
-    // Keep the shelf shadow independent of icon movement.
+    // Convex Tahoe Liquid Glass shelf with inner optical bevel and layered depth.
     Rectangle {
       anchors.fill: parent
       radius: shelf.radius
-      color: Util.alpha(shelf.glass, shelf.light ? 0.50 : 0.33)
+      color: Util.alpha(shelf.glass, shelf.light ? 0.52 : 0.34)
       layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
       layer.effect: MultiEffect {
         shadowEnabled: true
-        shadowBlur: 0.72
-        shadowColor: Qt.rgba(0, 0, 0, shelf.light ? 0.26 : 0.62)
-        shadowVerticalOffset: window.position === "bottom" ? -4 : 4.5
+        shadowBlur: 0.78
+        shadowColor: Qt.rgba(0, 0, 0, shelf.light ? 0.28 : 0.68)
+        shadowVerticalOffset: window.position === "bottom" ? -4.5 : 5.0
       }
     }
     Rectangle {
       anchors.fill: parent
       radius: shelf.radius
       gradient: Gradient {
-        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, shelf.light ? 0.37 : 0.105) }
-        GradientStop { position: 0.18; color: Util.alpha(shelf.ink, shelf.light ? 0.14 : 0.04) }
-        GradientStop { position: 0.50; color: "transparent" }
-        GradientStop { position: 0.84; color: Qt.rgba(0, 0, 0, shelf.light ? 0.015 : 0.05) }
-        GradientStop { position: 1; color: Qt.rgba(0, 0, 0, shelf.light ? 0.05 : 0.12) }
+        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, shelf.light ? 0.40 : 0.105) }
+        GradientStop { position: 0.15; color: Util.alpha(shelf.ink, shelf.light ? 0.125 : 0.041) }
+        GradientStop { position: 0.48; color: "transparent" }
+        GradientStop { position: 0.84; color: Qt.rgba(0, 0, 0, shelf.light ? 0.02 : 0.075) }
+        GradientStop { position: 1; color: Qt.rgba(0, 0, 0, shelf.light ? 0.065 : 0.18) }
       }
     }
     Rectangle {
       anchors.fill: parent
       radius: shelf.radius
       color: "transparent"
-      border.color: Qt.rgba(1, 1, 1, shelf.light ? 0.58 : 0.17)
+      border.width: 1
+      border.color: Qt.rgba(1, 1, 1, shelf.light ? 0.60 : 0.18)
+    }
+    Rectangle {
+      anchors.fill: parent
+      anchors.margins: 1
+      radius: Math.max(0, shelf.radius - 1)
+      color: "transparent"
+      border.width: 1
+      border.color: shelf.light ? Qt.rgba(0, 0, 0, 0.06) : Qt.rgba(0, 0, 0, 0.26)
     }
     Rectangle {
       x: shelf.radius
@@ -488,9 +497,9 @@ PanelWindow {
       gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop { position: 0; color: "transparent" }
-        GradientStop { position: 0.18; color: Qt.rgba(1, 1, 1, shelf.light ? 0.60 : 0.18) }
-        GradientStop { position: 0.34; color: Qt.rgba(1, 1, 1, shelf.light ? 0.68 : 0.28) }
-        GradientStop { position: 0.82; color: Qt.rgba(1, 1, 1, shelf.light ? 0.34 : 0.09) }
+        GradientStop { position: 0.18; color: Qt.rgba(1, 1, 1, shelf.light ? 0.72 : 0.24) }
+        GradientStop { position: 0.36; color: Qt.rgba(1, 1, 1, shelf.light ? 0.79 : 0.32) }
+        GradientStop { position: 0.82; color: Qt.rgba(1, 1, 1, shelf.light ? 0.42 : 0.13) }
         GradientStop { position: 1; color: "transparent" }
       }
     }
@@ -502,26 +511,44 @@ PanelWindow {
       gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop { position: 0; color: "transparent" }
-        GradientStop { position: 0.25; color: Util.alpha(shelf.ink, shelf.light ? 0.10 : 0.11) }
-        GradientStop { position: 0.5; color: Util.alpha(Commons.Color.accent, shelf.light ? 0.16 : 0.22) }
-        GradientStop { position: 0.75; color: Util.alpha(shelf.ink, shelf.light ? 0.10 : 0.11) }
+        GradientStop { position: 0.22; color: Util.alpha(shelf.ink, shelf.light ? 0.12 : 0.14) }
+        GradientStop { position: 0.5; color: Util.alpha(Commons.Color.accent, shelf.light ? 0.22 : 0.28) }
+        GradientStop { position: 0.78; color: Util.alpha(shelf.ink, shelf.light ? 0.12 : 0.14) }
         GradientStop { position: 1; color: "transparent" }
       }
     }
+    // Pointer-tracked specular crown reflection + subtle lower caustic echo.
     Rectangle {
       readonly property real u: bodyHover.point.position.x + shelf.past
-      width: Math.max(0, Math.min(shelf.width - 2 * shelf.radius, window.slotSize * 2.25))
+      width: Math.max(0, Math.min(shelf.width - 2 * shelf.radius, window.slotSize * 2.45))
       height: 1
+      y: 1
       x: Math.max(shelf.radius, Math.min(shelf.width - shelf.radius - width, u - width / 2))
       opacity: bodyHover.hovered && !window.dragging && !window.menuOpen && !window.movingDock && !Style.reduceMotion ? 1 : 0
       visible: !window.vertical && opacity > 0
       gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop { position: 0; color: "transparent" }
-        GradientStop { position: 0.48; color: "#60ffffff" }
+        GradientStop { position: 0.5; color: shelf.light ? Qt.rgba(1, 1, 1, 0.81) : Qt.rgba(1, 1, 1, 0.39) }
         GradientStop { position: 1; color: "transparent" }
       }
-      Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
+      Behavior on opacity { NumberAnimation { duration: Style.duration(130); easing.type: Easing.OutCubic } }
+    }
+    Rectangle {
+      readonly property real u: bodyHover.point.position.x + shelf.past
+      width: Math.max(0, Math.min(shelf.width - 2 * shelf.radius, window.slotSize * 1.9))
+      height: 2
+      y: shelf.height - 3
+      x: Math.max(shelf.radius, Math.min(shelf.width - shelf.radius - width, u - width / 2))
+      opacity: bodyHover.hovered && !window.dragging && !window.menuOpen && !window.movingDock && !Style.reduceMotion ? 0.85 : 0
+      visible: !window.vertical && opacity > 0
+      gradient: Gradient {
+        orientation: Gradient.Horizontal
+        GradientStop { position: 0; color: "transparent" }
+        GradientStop { position: 0.5; color: Util.alpha(Commons.Color.accent, shelf.light ? 0.34 : 0.44) }
+        GradientStop { position: 1; color: "transparent" }
+      }
+      Behavior on opacity { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
     }
     x: window.vertical ? body.x + window.leftInset + inset : body.x - past
     y: window.vertical ? body.y - past : body.y + window.topInset + inset
@@ -786,12 +813,12 @@ PanelWindow {
     property real proximity: peak
     property real spread: -distance * peak * window.iconSize * 0.22
     Behavior on proximity { NumberAnimation { duration: Style.duration(peak > 0 ? 145 : 180); easing.type: Easing.OutCubic } }
-    Behavior on spread { NumberAnimation { duration: Style.duration(peak > 0 ? 155 : 180); easing.type: Easing.OutCubic } }
-    readonly property real lift: proximity * window.iconSize * 0.135
+    Behavior on spread { NumberAnimation { duration: Style.duration(peak > 0 ? 145 : 180); easing.type: Easing.OutCubic } }
+    readonly property real lift: proximity * window.iconSize * 0.15
     readonly property real dx: window.vertical ? (window.position === "left" ? lift : -lift) : spread
     readonly property real dy: window.vertical ? spread : (window.position === "top" ? lift : -lift)
     property real compression: pressed && !window.dragging && !window.movingDock ? 0.93 : 1
-    Behavior on compression { NumberAnimation { duration: Style.duration(pressed ? 85 : 155); easing.type: Easing.OutCubic } }
+    Behavior on compression { NumberAnimation { duration: Style.duration(pressed ? 85 : 145); easing.type: Easing.OutCubic } }
     readonly property real zoom: Style.reduceMotion ? 1 : compression * (1 + proximity * 0.21)
     onHoveredChanged: {
       if (hovered) window.tipSlot = slot
@@ -1036,13 +1063,13 @@ PanelWindow {
     }
     Rectangle {
       visible: !!appSlot.modelData && appSlot.modelData.windows.length > 0 && !window.dragging
-      property real length: appSlot.activeApp ? 15 : 3
+      property real length: appSlot.activeApp ? 14 : 5
       width: window.vertical ? 3 : length
       height: window.vertical ? length : 3
       x: window.vertical ? (window.position === "left" ? window.gap + 4 : window.slotSize - 7) : (parent.width - width) / 2
       y: !window.vertical ? (window.position === "top" ? window.gap + 4 : window.slotSize - 7) : (parent.height - height) / 2
       radius: 2
-      color: appSlot.activeApp ? shelf.signalInk : Util.alpha(shelf.ink, 0.72)
+      color: appSlot.activeApp ? shelf.signalInk : Util.alpha(shelf.ink, 0.82)
       // Follow the top edge of the shelf with a short, tapered reflection.
       Rectangle {
         anchors.centerIn: parent
@@ -1081,11 +1108,13 @@ PanelWindow {
     // Optical compensation for transparent padding in the native Omarchy SVGs.
     readonly property real padScale: {
       switch (ownerSlot.key) {
-        case "omawrite": return 1.075
+        case "omawrite": return 1.025
         case "omarchy-browser": return 1.015
         case "folio": return 1.065
         case "Game Vibes": return 1.04
-        case "omacalc": return 1.01
+        case "omacalc": return 1.075
+        case "kitty":
+        case "omarchy-terminal": return 1.05
         default: return 1
       }
     }

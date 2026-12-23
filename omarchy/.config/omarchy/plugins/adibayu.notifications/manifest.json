@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "adibayu.notifications",
+  "name": "Liquid Notifications",
+  "version": "2.1.0",
+  "author": "Omarchy, adibayu",
+  "description": "Tahoe Liquid Glass notification daemon: grouped stacks, inline actions, Do Not Disturb, and history",
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.notifications"
+  }
+}

@@ -14,33 +14,43 @@
       "format": "\u001b[1;@ink@mM O R N 1 N G S T 4 R\u001b[0m"
     },
     {
+      "type": "title",
+      "key": "\u001b[@accent@m●\u001b[0m",
+      "format": "\u001b[@quiet@m{1}@{2}\u001b[0m"
+    },
+    {
       "type": "os",
-      "key": "\u001b[@label@mSystem  \u001b[0m",
+      "key": "\u001b[@accent@m󰣇 \u001b[@label@mSystem \u001b[0m",
       "format": "\u001b[@fg@m{name}\u001b[0m"
     },
     {
       "type": "kernel",
-      "key": "\u001b[@label@mKernel  \u001b[0m",
+      "key": "\u001b[@accent@m󰌽 \u001b[@label@mKernel \u001b[0m",
       "format": "\u001b[@fg@m{2}\u001b[0m"
     },
     {
       "type": "wm",
-      "key": "\u001b[@label@mDesktop \u001b[0m",
+      "key": "\u001b[@accent@m󰖲 \u001b[@label@mWM     \u001b[0m",
       "format": "\u001b[@fg@m{2}\u001b[0m"
     },
     {
+      "type": "terminal",
+      "key": "\u001b[@accent@m󰆍 \u001b[@label@mTerm   \u001b[0m",
+      "format": "\u001b[@fg@m{pretty-name}\u001b[0m"
+    },
+    {
       "type": "shell",
-      "key": "\u001b[@label@mShell   \u001b[0m",
-      "format": "\u001b[@fg@m{1} {4}\u001b[0m"
+      "key": "\u001b[@accent@m󰞷 \u001b[@label@mShell  \u001b[0m",
+      "format": "\u001b[@fg@m{pretty-name} \u001b[@quiet@m{version}\u001b[0m"
     },
     {
       "type": "memory",
-      "key": "\u001b[@label@mMemory  \u001b[0m",
-      "format": "\u001b[@fg@m{used} / {total}\u001b[0m  \u001b[1;@accent@m{percentage>4}\u001b[0m"
+      "key": "\u001b[@accent@m󰍛 \u001b[@label@mMemory \u001b[0m",
+      "format": "\u001b[@fg@m{used} \u001b[@quiet@m/\u001b[@fg@m {total} \u001b[1;@accent@m{percentage>4}\u001b[0m"
     },
     {
       "type": "uptime",
-      "key": "\u001b[@label@mUptime  \u001b[0m",
+      "key": "\u001b[@accent@m󰅐 \u001b[@label@mUptime \u001b[0m",
       "format": "\u001b[@fg@m{formatted}\u001b[0m"
     }
   ]

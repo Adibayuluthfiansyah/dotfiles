@@ -44,18 +44,34 @@ local function frame()
     local ratio = (luma(c) + .05) / ground
     if math.max(ratio, 1 / ratio) >= 4 then accent = c; break end
   end
-  local glint = mix(accent, white, light and .045 or .23)
-  local edge = mix(bg, accent, light and .70 or .60)
-  local shade = mix(black, accent, .09)
+  local glint = mix(accent, white, light and .065 or .26)
+  local chroma = mix(accent, fg, light and .12 or .18)
+  local edge = mix(bg, accent, light and .64 or .52)
+  local shade = mix(black, accent, .11)
+  local group_active = mix(bg, accent, light and .16 or .14)
+  local group_inactive = mix(bg, light and white or black, .22)
+  local group_text_inactive = mix(bg, fg, .62)
   return {
+    light = light,
+    bg_solid = rgba(bg, 255),
     active = { colors = {
-      rgba(accent, 216), rgba(glint, 255), rgba(accent, 222),
-      rgba(edge, 196), rgba(edge, 205), rgba(accent, 218),
+      rgba(accent, 224), rgba(glint, 255), rgba(chroma, 232),
+      rgba(edge, 186), rgba(edge, 198), rgba(accent, 226),
     }, angle = 45 },
-    inactive = rgba(mix(bg, fg, light and .39 or .34), 161),
-    glow = rgba(accent, light and 21 or 35),
+    active_simple = { colors = {
+      rgba(glint, 238), rgba(accent, 221), rgba(edge, 204),
+    }, angle = 45 },
+    inactive = rgba(mix(bg, fg, light and .34 or .28), 136),
+    glow = rgba(accent, light and 24 or 40),
+    glow_balanced = { colors = { rgba(accent, light and 32 or 54), rgba(edge, light and 16 or 28) }, angle = 45 },
+    glow_inactive_soft = rgba(bg, 16),
     shadow = rgba(shade, light and 78 or 138),
+    shadow_balanced = { colors = { rgba(shade, light and 96 or 176), rgba(black, light and 64 or 136) }, angle = 45 },
     ambient = rgba(black, light and 35 or 66),
+    group_active = rgba(group_active, 212),
+    group_inactive = rgba(group_inactive, 145),
+    group_text = ("rgb(%02x%02x%02x)"):format(fg[1], fg[2], fg[3]),
+    group_text_inactive = rgba(group_text_inactive, 170),
   }
 end
 
@@ -78,8 +94,8 @@ M.profiles = {
     inactive_border = rim.inactive,
     rounding = 13,
     rounding_power = 3.0,
-    shadow_offset = "0 5",
-    border_speed = 2.4,
+    shadow_offset = "0 6",
+    border_speed = 2.6,
     borderangle_speed = 16.0,
     borderangle_style = "once",
     borderangle_curve = "rimSweep",
@@ -98,22 +114,15 @@ M.profiles = {
     blur_size = 7,
     glow_enabled = true,
     glow_range = 12,
-    glow_color = { colors = { "rgba(8ce0da54)", "rgba(2b61682a)" }, angle = 45 },
-    glow_inactive = "rgba(0a181d10)",
+    glow_color = rim.glow_balanced,
+    glow_inactive = rim.glow_inactive_soft,
     shadow_range = 34,
-    shadow_color = { colors = { "rgba(051c24cc)", "rgba(00000099)" }, angle = 45 },
-    shadow_inactive = "rgba(0000004d)",
-    active_border = {
-      colors = {
-        "rgba(ecfffdf5)",
-        "rgba(7fc9c4ee)",
-        "rgba(2a5860cc)",
-        "rgba(0f1f24dd)",
-        "rgba(6bb8b4dd)",
-      },
-      angle = 45,
-    },
-    inactive_border = "rgba(1d363ebb)",
+    shadow_color = rim.shadow_balanced,
+    shadow_inactive = rim.ambient,
+    active_border = rim.active,
+    inactive_border = rim.inactive,
+    rounding = 13,
+    rounding_power = 3.0,
     border_speed = 5.0,
     borderangle_speed = 9.0,
     borderangle_style = "once",
@@ -134,20 +143,15 @@ M.profiles = {
     blur_size = 6,
     glow_enabled = true,
     glow_range = 8,
-    glow_color = "rgba(7fc9c440)",
+    glow_color = rim.glow,
     glow_inactive = "rgba(00000000)",
     shadow_range = 22,
-    shadow_color = "rgba(020b0ebb)",
-    shadow_inactive = "rgba(00000044)",
-    active_border = {
-      colors = {
-        "rgba(e4fcf9ee)",
-        "rgba(7fc9c4dd)",
-        "rgba(1d3c42cc)",
-      },
-      angle = 45,
-    },
-    inactive_border = "rgba(1c333abb)",
+    shadow_color = rim.shadow,
+    shadow_inactive = rim.ambient,
+    active_border = rim.active_simple,
+    inactive_border = rim.inactive,
+    rounding = 13,
+    rounding_power = 3.0,
     border_speed = 3.8,
     borderangle_speed = 0,
     borderangle_style = nil,
@@ -195,11 +199,11 @@ function M.apply(profile_name)
         height = 20,
         gaps_in = 6,
         gaps_out = 0,
-        text_color = "rgb(e0efec)",
-        text_color_inactive = "rgba(a9c0bf90)",
+        text_color = rim.group_text,
+        text_color_inactive = rim.group_text_inactive,
         col = {
-          active = "rgba(0b1a1fcc)",
-          inactive = "rgba(060f1288)",
+          active = rim.group_active,
+          inactive = rim.group_inactive,
         },
         gradients = true,
         gradient_rounding = 10,
@@ -220,11 +224,11 @@ function M.apply(profile_name)
         enabled = true,
         size = p.blur_size,
         passes = p.blur_passes,
-        contrast = 1.12,
-        brightness = 0.85,
-        vibrancy = 0.20,
+        contrast = 1.14,
+        brightness = 0.87,
+        vibrancy = 0.24,
         vibrancy_darkness = 0.12,
-        noise = 0.028,
+        noise = 0.022,
         xray = false,
         ignore_opacity = true,
         new_optimizations = true,
@@ -278,12 +282,12 @@ function M.apply(profile_name)
       animate_manual_resizes = not p.reduced_motion,
       animate_mouse_windowdragging = not p.reduced_motion,
       enable_swallow = true,
-      swallow_regex = "(foot|kitty|allacritty|Alacritty)",
+      swallow_regex = "(foot|kitty|alacritty|Alacritty)",
       allow_session_lock_restore = true,
       session_lock_xray = true,
       initial_workspace_tracking = false,
       focus_on_activate = true,
-      background_color = "rgba(060f12ff)",
+      background_color = rim.bg_solid,
     },
 
     cursor = {
@@ -298,6 +302,7 @@ function M.apply(profile_name)
   -- Curves
   -- One pass with a gentle start and finish, no easing overshoot.
   hl.curve("rimSweep", { type = "bezier", points = { { 0.36, 0.05 }, { 0.63, 0.97 } } })
+  hl.curve("shoreSlide", { type = "bezier", points = { { 0.28, 0.35 }, { 0.59, 1.0 } } })
   hl.curve("obsMain",     { type = "bezier", points = { { 0.18, 1.0 },  { 0.32, 1.0 } } })
   hl.curve("obsIn",       { type = "bezier", points = { { 0.22, 1.04 }, { 0.36, 1.0 } } })
   hl.curve("pulseSettle", { type = "bezier", points = { { 0.18, 1.14 }, { 0.36, 1.0 } } })
@@ -362,7 +367,7 @@ function M.apply(profile_name)
     hl.animation({ leaf = "layers", enabled = true, speed = 3.2, bezier = "obsMain" })
     hl.animation({ leaf = "layersIn", enabled = true, speed = 3.2, bezier = "obsMain", style = "fade" })
     hl.animation({ leaf = "layersOut", enabled = true, speed = 2.0, bezier = "crispOut", style = "fade" })
-    hl.animation({ leaf = "workspaces", enabled = true, speed = 3.2, bezier = "obsMain", style = "slide" })
+    hl.animation({ leaf = "workspaces", enabled = true, speed = 3.2, bezier = "shoreSlide", style = "slide" })
     hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.5, bezier = "obsMain", style = "slidevert" })
   end
 
@@ -376,15 +381,27 @@ function M.apply(profile_name)
     end
     local steps = {lightAt(3), lightAt(4), lightAt(5), base}
     local timer
+    local sweeping = false
     local function sweep()
+      if sweeping then return end
       local w = hl.get_active_window()
       local monitor = hl.get_active_monitor()
       if not w or w.fullscreen ~= 0 or not monitor or not monitor.dpms_status then return end
 
+      sweeping = true
+      local shifted = false
       for i, gradient in ipairs(steps) do
         hl.timer(function()
+          if i == #steps then
+            sweeping = false
+            if not shifted then return end
+          else
+            local cur = hl.get_active_window()
+            if not cur or cur.fullscreen ~= 0 then return end
+            shifted = true
+          end
           hl.config({general = {col = {active_border = gradient}}})
-        end, {timeout = 400 * i, type = "oneshot"})
+        end, {timeout = 420 * i, type = "oneshot"})
       end
     end
 
@@ -396,13 +413,13 @@ function M.apply(profile_name)
     end)
   end
 
-  -- Layer blur rules
+  -- Layer blur rules (active Omarchy 4.6 & Tahoe glass overlay surfaces)
   hl.layer_rule({ name = "obsidian-blur-omarchy-bar", match = { namespace = "omarchy-bar" }, blur = true, ignore_alpha = 0.20, blur_popups = true })
-  hl.layer_rule({ name = "obsidian-blur-rofi", match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.2 })
-  hl.layer_rule({ name = "obsidian-blur-walker", match = { namespace = "walker" }, blur = true, ignore_alpha = 0.2 })
-  hl.layer_rule({ name = "obsidian-blur-notifications", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.2 })
+  hl.layer_rule({ name = "obsidian-blur-omarchy-notifications", match = { namespace = "omarchy-notifications" }, blur = true, ignore_alpha = 0.18 })
+  hl.layer_rule({ name = "obsidian-blur-omarchy-osd", match = { namespace = "omarchy-osd" }, blur = true, ignore_alpha = 0.18 })
+  hl.layer_rule({ name = "obsidian-blur-adibayu-switcher", match = { namespace = "adibayu-switcher" }, blur = true, ignore_alpha = 0.15 })
+  hl.layer_rule({ name = "obsidian-blur-omarchy-clipboard", match = { namespace = "omarchy-clipboard" }, blur = true, ignore_alpha = 0.15 })
   hl.layer_rule({ name = "obsidian-blur-screenshot", match = { namespace = "screenshot" }, blur = true })
-  hl.layer_rule({ name = "obsidian-blur-swayosd", match = { namespace = "swayosd" }, blur = true, ignore_alpha = 0.2 })
 
   -- Gum terminal confirm palette
   hl.env("GUM_CONFIRM_PROMPT_FOREGROUND", "6")

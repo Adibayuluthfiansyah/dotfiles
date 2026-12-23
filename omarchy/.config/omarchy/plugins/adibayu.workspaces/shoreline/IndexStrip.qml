@@ -37,7 +37,7 @@ Item {
   readonly property int labelOffset: -3
   readonly property int selected: stops.findIndex(s => s.number === current)
 
-  // One continuous edge around the shoreline and all workspace targets.
+  // Recessed optical glass trough machined into the floating bar.
   Rectangle {
     visible: !strip.vertical
     anchors.fill: parent
@@ -45,19 +45,33 @@ Item {
     anchors.bottomMargin: 4
     radius: Math.round(height / 2)
     gradient: Gradient {
-      GradientStop { position: 0; color: Qt.rgba(0,0,0,strip.isDarkPaper ? .14 : .045) }
-      GradientStop { position: 1; color: Qt.rgba(strip.paper.r,strip.paper.g,strip.paper.b,.07) }
+      GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, strip.isDarkPaper ? .24 : .08) }
+      GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, strip.isDarkPaper ? .10 : .025) }
+      GradientStop { position: 1.0; color: Qt.rgba(strip.paper.r, strip.paper.g, strip.paper.b, strip.isDarkPaper ? .10 : .18) }
     }
     border.width: 1
-    border.color: Qt.rgba(strip.textColor.r, strip.textColor.g, strip.textColor.b, strip.isDarkPaper ? .19 : .25)
+    border.color: Qt.rgba(strip.textColor.r, strip.textColor.g, strip.textColor.b, strip.isDarkPaper ? .22 : .28)
     Rectangle {
       x: parent.radius
+      y: 1
       width: parent.width - 2 * x
       height: 1
       gradient: Gradient {
         orientation: Gradient.Horizontal
         GradientStop { position: 0; color: "transparent" }
-        GradientStop { position: .28; color: Qt.rgba(1,1,1,.18) }
+        GradientStop { position: .28; color: Qt.rgba(1, 1, 1, strip.isDarkPaper ? .24 : .65) }
+        GradientStop { position: 1; color: "transparent" }
+      }
+    }
+    Rectangle {
+      x: parent.radius
+      y: parent.height - 2
+      width: parent.width - 2 * x
+      height: 1
+      gradient: Gradient {
+        orientation: Gradient.Horizontal
+        GradientStop { position: 0; color: "transparent" }
+        GradientStop { position: .5; color: Qt.rgba(strip.light.r, strip.light.g, strip.light.b, strip.isDarkPaper ? .22 : .16) }
         GradientStop { position: 1; color: "transparent" }
       }
     }
@@ -133,10 +147,9 @@ Item {
     visible: sun.visible && !strip.vertical
     width: strip.step * 2.15
     height: strip.pitch - 8
-    x: strip.targetX + (strip.step - width) / 2
+    x: sun.x + (strip.step - width) / 2
     y: 4
-    opacity: sun.traveling ? 0.58 : 0.51
-    Behavior on x { NumberAnimation { duration: 198; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+    opacity: sun.traveling ? 0.48 : 0.43
     Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
     gradient: Gradient {
       orientation: Gradient.Horizontal
@@ -156,7 +169,7 @@ Item {
         orientation: Gradient.Horizontal
         GradientStop { position: 0.0;  color: "transparent" }
         GradientStop { position: 0.30; color: Qt.rgba(strip.light.r, strip.light.g, strip.light.b, 0.26) }
-        GradientStop { position: 0.50; color: Qt.rgba(strip.textColor.r, strip.textColor.g, strip.textColor.b, 0.56) }
+        GradientStop { position: 0.50; color: Qt.rgba(strip.textColor.r, strip.textColor.g, strip.textColor.b, 0.22) }
         GradientStop { position: 0.70; color: Qt.rgba(strip.light.r, strip.light.g, strip.light.b, 0.26) }
         GradientStop { position: 1.0;  color: "transparent" }
       }
@@ -176,10 +189,9 @@ Item {
       y: sun.traveling && !strip.vertical ? -0.9 : 0
       Behavior on y { NumberAnimation { duration: sun.traveling ? 68 : 115; easing.type: Easing.OutCubic } }
     }
-    Behavior on x { NumberAnimation { id: across; duration: 182; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
-    Behavior on y { NumberAnimation { id: along; duration: 182; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+    Behavior on x { SpringAnimation { id: across; spring: 5.4; damping: 0.44; epsilon: 0.08 } }
+    Behavior on y { SpringAnimation { id: along; spring: 5.4; damping: 0.44; epsilon: 0.08 } }
 
-    // Static cached sculptural orb plate with understated MultiEffect elevation shadow.
     Canvas {
       id: orbPlate
       anchors.fill: parent
@@ -197,54 +209,87 @@ Item {
         g.save()
         g.translate(width/2,height/2-2)
         g.scale(height/42,height/42)
-        // The back arc is occluded by the glass. The front arc clears the digits.
+        const lit = amount => Qt.tint(key, Qt.rgba(glint.r,glint.g,glint.b,amount))
+        const dim = amount => Qt.tint(key, Qt.rgba(surface.r,surface.g,surface.b,amount))
         const band = g.createLinearGradient(-19,0,19,0)
-        band.addColorStop(0,key)
-        band.addColorStop(.26,glint)
-        band.addColorStop(.60,key)
-        band.addColorStop(1,glint)
-        g.strokeStyle = band
-        g.lineWidth = 1
-        g.globalAlpha = .58
+        band.addColorStop(0,lit(.32))
+        band.addColorStop(.26,lit(.55))
+        band.addColorStop(.61,lit(.34))
+        band.addColorStop(1,lit(.26))
+
+        function orbit(side) {
+          g.save()
+          g.translate(0,3.4)
+          g.rotate(-.125)
+          g.lineWidth = side < 0 ? .95 : 1.1
+          g.globalAlpha = side < 0 ? .5 : .83
+          g.strokeStyle = band
+          g.beginPath()
+          g.moveTo(-19,0)
+          g.bezierCurveTo(-19,side*3.15,-10.5,side*5.7,0,side*5.7)
+          g.bezierCurveTo(10.5,side*5.7,19,side*3.15,19,0)
+          g.stroke()
+          g.restore()
+        }
+
+        orbit(-1)
+        const halo = g.createRadialGradient(0,0,11,0,0,15)
+        halo.addColorStop(0,Qt.rgba(key.r,key.g,key.b,.15))
+        halo.addColorStop(1,Qt.rgba(key.r,key.g,key.b,0))
+        g.fillStyle = halo
         g.beginPath()
-        g.moveTo(-19,6)
-        g.bezierCurveTo(-18,0,18,-8,19,0)
-        g.stroke()
-        g.globalAlpha = 1
-        const shade = g.createRadialGradient(-4,-5,1,0,0,13.8)
-        shade.addColorStop(0,Qt.tint(key,Qt.rgba(glint.r,glint.g,glint.b,.58)))
-        shade.addColorStop(.62,key)
-        shade.addColorStop(.91,Qt.tint(key,Qt.rgba(surface.r,surface.g,surface.b,.51)))
-        shade.addColorStop(1,key)
+        g.arc(0,0,15,0,2*Math.PI)
+        g.fill()
+
+        const shade = g.createRadialGradient(-4.6,-5.8,0,0,0,13)
+        shade.addColorStop(0,lit(.35))
+        shade.addColorStop(.48,lit(.09))
+        shade.addColorStop(.72,key)
+        shade.addColorStop(.82,dim(.22))
+        shade.addColorStop(.95,dim(.62))
+        shade.addColorStop(1,dim(.32))
         g.fillStyle = shade
         g.beginPath()
-        g.arc(0,0,13.4,0,2*Math.PI)
+        g.arc(0,0,13,0,2*Math.PI)
         g.fill()
-        g.globalAlpha = .72
-        g.strokeStyle = glint
-        g.beginPath()
-        g.arc(0,0,12.4,3.57,4.92)
+
+        const dusk = g.createLinearGradient(-6,-8,8,10)
+        dusk.addColorStop(0,Qt.rgba(glint.r,glint.g,glint.b,.13))
+        dusk.addColorStop(.46,"transparent")
+        dusk.addColorStop(.69,Qt.rgba(surface.r,surface.g,surface.b,0))
+        dusk.addColorStop(1,Qt.rgba(surface.r,surface.g,surface.b,.58))
+        g.fillStyle = dusk
+        g.fill()
+
+        const rim = g.createLinearGradient(-10,10,8,-10)
+        rim.addColorStop(0,dim(.22))
+        rim.addColorStop(.6,lit(.49))
+        rim.addColorStop(1,key)
+        g.globalAlpha = .78
+        g.strokeStyle = rim
+        g.lineWidth = 1
         g.stroke()
-        g.globalAlpha = .94
-        g.strokeStyle = band
-        g.beginPath()
-        g.moveTo(-19,6)
-        g.bezierCurveTo(-19,14,19,7,19,0)
-        g.stroke()
+        orbit(1)
         g.restore()
       }
     }
 
     Text {
+      z: 3
       anchors.centerIn: parent
       anchors.verticalCenterOffset: strip.labelOffset
       font.family: "Inter Display"
       font.features: { "tnum": 1 }
-      font.weight: Font.DemiBold
+      font.weight: Font.Medium
       font.pixelSize: 12
       font.letterSpacing: 0
       text: String(strip.current).padStart(2, "0")
-      color: strip.paper
+      color: {
+        const key = strip.light
+        const tone = Qt.tint(strip.paper, Qt.rgba(key.r,key.g,key.b,.12))
+        const a = strip.luminance(tone), b = strip.luminance(key)
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05) >= 4.5 ? tone : strip.paper
+      }
     }
   }
 
@@ -271,7 +316,7 @@ Item {
 
   // Calm depth-staggered water reflection ripples (short natural settlement).
   Repeater {
-    model: [28,16,7]
+    model: [23,12]
     Item {
       required property int index
       required property int modelData
@@ -280,15 +325,15 @@ Item {
       height: strip.pitch
       x: strip.targetX
       y: strip.targetY
-      Behavior on x { NumberAnimation { duration: 220 + index * 14; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
-      Behavior on y { NumberAnimation { duration: 220 + index * 14; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+      Behavior on x { NumberAnimation { duration: 228 + index * 22; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
+      Behavior on y { NumberAnimation { duration: 228 + index * 22; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1.0, 0.36, 1.0, 1.0, 1.0] } }
       Rectangle {
-        opacity: (.81 - parent.index * .23) * (sun.traveling ? 0.69 : 1.0)
+        opacity: (.62 - parent.index * .24) * (sun.traveling ? 0.69 : 1.0)
         width: parent.modelData * strip.pitch / 40
         height: 1
         radius: height / 2
-        x: Math.round((sun.width - width)/2) + [0,-1,1][parent.index]
-        y: sun.height - 10 + [0,2,4][parent.index]
+        x: Math.round((sun.width - width)/2) - parent.index
+        y: sun.height - 8 + parent.index * 2.5
         gradient: Gradient {
           orientation: Gradient.Horizontal
           GradientStop { position: 0; color: "transparent" }

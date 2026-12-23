@@ -1,41 +1,13 @@
--- envs.lua ← envs.conf
--- NOTE: env changes require a Hyprland RESTART (not just reload),
--- same as with the old .conf (see note in envs.conf).
+-- envs.lua — personal & hardware overrides layered over /usr/share/omarchy/default/hypr/envs.lua
+-- NOTE: env changes require a Hyprland RESTART (not just reload).
 
--- Cursor
+-- Cursor (stock Omarchy sets 24)
 hl.env("XCURSOR_SIZE", "28")
 hl.env("HYPRCURSOR_SIZE", "28")
 hl.env("XCURSOR_THEME", "Vimix-cursors")
-hl.env("WLR_NO_HARDWARE_CURSORS", "1")
 
--- Hybrid Intel+NVIDIA: force Intel VA-API for video decode
+-- Hybrid Intel+NVIDIA: force Intel VA-API for video decode (overrides default/hypr/nvidia.lua)
 hl.env("LIBVA_DRIVER_NAME", "iHD")
 
--- Force all apps to use Wayland
-hl.env("GDK_BACKEND", "wayland,x11,*")
-hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+-- SDL Wayland backend (not set by stock envs.lua)
 hl.env("SDL_VIDEODRIVER", "wayland")
-hl.env("MOZ_ENABLE_WAYLAND", "1")
-hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
-hl.env("OZONE_PLATFORM", "wayland")
-hl.env("XDG_SESSION_TYPE", "wayland")
-
--- Screen sharing (Meet, Discord, …)
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-hl.env("XDG_SESSION_DESKTOP", "Hyprland")
-
-hl.config({
-    xwayland = {
-        force_zero_scaling = true,
-    },
-})
-
--- XCompose file
-hl.env("XCOMPOSEFILE", os.getenv("HOME") .. "/.XCompose")
-
--- Don't show update news on first launch
-hl.config({
-    ecosystem = {
-        no_update_news = true,
-    },
-})

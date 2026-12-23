@@ -100,17 +100,27 @@ Review the [hook templates](../templates/omarchy/hooks/theme-set.d/) individuall
 
 ## Validation and maintenance
 
+Run the read-only post-upgrade health check from the checkout root:
+
+```bash
+cd "$HOME/dotfiles" || exit 1
+./tests/health-check.sh
+```
+
+Or run individual checks directly:
+
 ```bash
 cd "$HOME/dotfiles" || exit 1
 git --no-optional-locks status --short
 git diff --check
 lua tests/bindings.lua
+lua tests/obsidian.lua
 python3 -B tests/move-workspace.py
 hyprctl configerrors
 xdg-terminal-exec --print-id
 ```
 
-The first two tests mock dispatch. The last two commands inspect an active session. After an upgrade, compare the installed vendor bindings, shell layout sections, theme templates and plugin ABI against your local changes. Review the working tree after theme changes as well.
+The Lua and Python tests mock compositor dispatch and palette files. The last two commands inspect an active session. After an Omarchy or Qt6 upgrade, run `./tests/health-check.sh` and compare the installed vendor bindings, shell layout sections, theme templates, `hyprglass` ABI pin, and the Solar Shoreline Canvas in `IndexStrip.qml`. Check the active number and reflection after a workspace change. No shader compilation is required.
 
 ### Check the shell plugins
 
@@ -125,7 +135,7 @@ Run these checks from the checkout on a machine with Omarchy installed.
 )
 ```
 
-After linking, check `omarchy-plugin-list --json`. Expect `adibayu.bar` to be active. Check that `adibayu.workspaces`, `adibayu.controls`, `adibayu.glass-shelf`, `adibayu.switcher` and `adibayu.clipboard` are enabled. Leave `omarchy.dock`, `omarchy.clipboard` and `adibayu.orbit` disabled. Run `omarchy-shell shell debugBarGeometry` and look for a visible `adibayu.workspaces` entry. Check the dock on both empty and occupied workspaces.
+After linking, check `omarchy-plugin-list --json`. Expect `adibayu.bar` to be active. Check that `adibayu.workspaces`, `adibayu.controls`, `adibayu.glass-shelf`, `adibayu.switcher`, `adibayu.clipboard`, `adibayu.notifications`, and `adibayu.osd` are enabled. Leave `omarchy.dock`, `omarchy.clipboard`, `omarchy.notifications`, `omarchy.osd`, and `adibayu.orbit` disabled. Run `omarchy-shell shell debugBarGeometry` and look for a visible `adibayu.workspaces` entry. Check the dock on both empty and occupied workspaces.
 
 If the previous design persists after `omarchy-shell shell reloadPlugins`, save your work and run `omarchy-restart-shell` in an unlocked session. This briefly interrupts shell panels and the dock. Recheck the plugins afterward.
 

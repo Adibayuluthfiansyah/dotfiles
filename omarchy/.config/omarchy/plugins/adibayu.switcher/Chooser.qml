@@ -93,7 +93,33 @@ Item {
       height: pitch + Style.space(70)
       radius: Style.space(24)
       color: Commons.Color.menu.background
-      border.color: Util.alpha(Commons.Color.menu.text,.22)
+      border.width: 1
+      border.color: Util.alpha(Commons.Color.menu.text, .18)
+      scale: root.opened ? 1.0 : 0.97
+      opacity: root.opened ? 1.0 : 0.0
+      Behavior on scale { enabled: !Style.reduceMotion; NumberAnimation { duration: Style.duration(145); easing.type: Easing.OutCubic } }
+      Behavior on opacity { NumberAnimation { duration: Style.duration(110); easing.type: Easing.OutCubic } }
+      Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        gradient: Gradient {
+          GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Util.luminance(Commons.Color.menu.background) < 0.179 ? 0.10 : 0.42) }
+          GradientStop { position: 0.25; color: "transparent" }
+          GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, Util.luminance(Commons.Color.menu.background) < 0.179 ? 0.16 : 0.04) }
+        }
+      }
+      Rectangle {
+        x: parent.radius
+        y: 1
+        width: Math.max(0, parent.width - parent.radius * 2)
+        height: 1
+        gradient: Gradient {
+          orientation: Gradient.Horizontal
+          GradientStop { position: 0; color: "transparent" }
+          GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, Util.luminance(Commons.Color.menu.background) < 0.179 ? 0.36 : 0.85) }
+          GradientStop { position: 1; color: "transparent" }
+        }
+      }
       focus: true
       Keys.priority: Keys.BeforeItem
       Keys.onReleased: event => {
@@ -131,8 +157,13 @@ Item {
             anchors.fill: parent
             anchors.margins: Style.space(4)
             radius: Style.space(17)
-            color: index === root.index ? Commons.Color.menu.selectedBackground : "transparent"
+            color: index === root.index ? Commons.Color.menu.selectedBackground
+              : pointer.containsMouse ? Util.alpha(Commons.Color.menu.text, .085) : "transparent"
             border.color: index === root.index ? Commons.Color.accent : "transparent"
+            scale: index === root.index ? 1.035 : 0.97
+            Behavior on scale { enabled: !Style.reduceMotion; NumberAnimation { duration: Style.duration(115); easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: Style.duration(110); easing.type: Easing.OutCubic } }
+            Behavior on border.color { ColorAnimation { duration: Style.duration(110); easing.type: Easing.OutCubic } }
             Text {
               anchors.centerIn: parent
               visible: !appIcon.source.toString() || appIcon.status === Image.Error
@@ -153,6 +184,8 @@ Item {
           }
           MouseArea {
             anchors.fill: parent
+            id: pointer
+            hoverEnabled: true
             onClicked: { root.index = index; root.commit() }
             onWheel: event => root.step(event.angleDelta.y < 0 ? 1 : -1)
           }
@@ -170,7 +203,7 @@ Item {
         color: Commons.Color.menu.text
         font.family: Style.font.family
         font.pixelSize: Style.font.body
-        font.weight: Font.DemiBold
+        font.weight: Font.Medium
       }
     }
   }
